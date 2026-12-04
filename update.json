@@ -1,9 +1,9 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
+  "versionCode": 3,
+  "versionName": "1.2",
   "apk": "https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/MeteoTV.apk",
-  "webVersion": 3,
+  "webVersion": 4,
   "web": "https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/index.html",
   "minApp": 2,
-  "notes": "Villes par pays, favoris et ville par défaut"
+  "notes": "Numéro de version affiché, mises à jour fiabilisées"
 }
