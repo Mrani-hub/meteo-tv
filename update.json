@@ -2,8 +2,8 @@
   "versionCode": 3,
   "versionName": "1.2",
   "apk": "https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/MeteoTV.apk",
-  "webVersion": 4,
+  "webVersion": 6,
   "web": "https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/index.html",
   "minApp": 2,
-  "notes": "Numéro de version affiché, mises à jour fiabilisées"
+  "notes": "Radar météo + horaires de prière"
 }
