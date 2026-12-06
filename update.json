@@ -1,0 +1,9 @@
+{
+  "versionCode": 5,
+  "versionName": "1.4",
+  "apk": "https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/MeteoTV.apk",
+  "webVersion": 9,
+  "web": "https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/index.html",
+  "minApp": 2,
+  "notes": "Version complète (affichage v9 intégré)"
+}
