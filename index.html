@@ -156,6 +156,20 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 #pmonth tr.today td{background:rgba(244,194,77,.22)!important;color:#fff;font-weight:600}
 #pmonth td.src{font-size:15px;color:var(--dim2)}
 #pray[data-f]{border-radius:16px;padding:2px 6px;margin-left:-6px;margin-right:-6px;cursor:pointer}
+#fband{display:none;font-size:22px;padding:2px 18px;border-radius:999px;background:rgba(244,194,77,.18);border:1px solid rgba(244,194,77,.55);color:#FDE68A;direction:rtl;unicode-bidi:plaintext;margin-top:-4px}
+#fband.on{display:inline-block}#fband.on~.keys{display:none}
+#fband.blue{background:rgba(96,165,250,.16);border-color:rgba(96,165,250,.5);color:#BFDBFE}
+#adk{position:absolute;inset:0;z-index:3;display:none;background:linear-gradient(160deg,#0f2a2a 0%,#0d1f33 100%);border-radius:26px;padding:22px 30px;direction:rtl;text-align:center;flex-direction:column;justify-content:center}
+#adk.on{display:flex}
+#adk .t{font-size:22px;color:#F4C24D;letter-spacing:.02em}#adk .a{color:#fff;line-height:1.6;margin:12px 0;font-weight:500}
+#adk .n{font-size:24px;color:#6EE7B7}#adk .s{font-size:18px;color:var(--dim);margin-top:4px}#adk .pg{direction:ltr;position:absolute;left:22px;bottom:14px;font-size:16px;color:var(--dim2)}
+#nclock{position:absolute;inset:0;z-index:9;display:none;background:#000;color:#6b7280;flex-direction:column;align-items:center;justify-content:center}
+#nclock.on{display:flex}#nclock .t{font-size:330px;font-weight:200;letter-spacing:-10px;line-height:1;color:#7b8494}
+#nclock .d{font-size:40px;margin-top:10px;color:#5b6474}#nclock .p{font-size:46px;margin-top:40px;color:#8a7440;direction:rtl}
+#nclock .w{font-size:40px;margin-top:16px;color:#4b6a8a}#nclock .h{position:absolute;bottom:22px;font-size:20px;color:#3a404a}
+#rqr{display:flex;gap:30px;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:20px;padding:18px 24px}
+#rqr .q{background:#fff;border-radius:14px;padding:8px;width:230px;height:230px;display:flex;align-items:center;justify-content:center}
+#rqr .q svg{width:214px;height:214px}#rqr .u{font-size:30px;font-weight:500;color:#FDE68A;margin:6px 0}
 #rfull{position:absolute;inset:0;z-index:11;display:none;background:#05080f}
 #rfull.open{display:block}
 /* hourly */
@@ -240,15 +254,16 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
   </div>
   <div class="grid2" id="tiles"></div>
   <div class="grid3">
-    <div class="card" id="hourly"><div class="title"><span class="tab act" data-f tabindex="0" id="tabC">Courbe</span><span class="tab" data-f tabindex="0" id="tabR">Radar</span><span id="hTitle" style="margin-left:8px">Prochaines 24 heures</span><span class="sp"></span><span id="hLeg" style="letter-spacing:0;text-transform:none;font-size:18px"></span></div><svg id="hchart" width="1130" height="316"></svg><div id="rcard" class="rmap" data-f tabindex="0" style="display:none;width:1130px;height:316px;margin-top:8px"></div></div>
-    <div class="card" id="days" style="padding:20px 18px"><div class="title" style="padding:0 10px 8px">Prévisions 7 jours</div><div id="dayList"></div></div>
+    <div class="card" id="hourly"><div class="title"><span class="tab act" data-f tabindex="0" id="tabC">Courbe</span><span class="tab" data-f tabindex="0" id="tabR">Radar</span><span class="tab" data-f tabindex="0" id="tabW">Semaine</span><span id="hTitle" style="margin-left:8px">Prochaines 24 heures</span><span class="sp"></span><span id="hLeg" style="letter-spacing:0;text-transform:none;font-size:18px"></span></div><svg id="hchart" width="1130" height="316"></svg><svg id="wchart" width="1130" height="316" style="display:none"></svg><div id="rcard" class="rmap" data-f tabindex="0" style="display:none;width:1130px;height:316px;margin-top:8px"></div></div>
+    <div class="card" id="days" style="padding:20px 18px"><div id="adk"></div><div class="title" style="padding:0 10px 8px">Prévisions 7 jours</div><div id="dayList"></div></div>
   </div>
  </div>
  <div id="gear" data-f tabindex="0" title="Réglages"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
- <div id="footer"><span id="ver" style="color:rgba(235,242,255,.55)"></span><span id="upd">—</span><span id="updBadge" style="color:#FDE68A"></span><span class="sp"></span><span class="keys">▲▼◀▶ naviguer · OK : ouvrir (jour, prières, radar, ville, ⚙) · CH+/CH− : villes · Retour : quitter</span></div>
+ <div id="footer"><span id="ver" style="color:rgba(235,242,255,.55)"></span><span id="upd">—</span><span id="updBadge" style="color:#FDE68A"></span><span class="sp"></span><span id="fband"></span><span class="keys">▲▼◀▶ naviguer · OK : ouvrir (jour, prières, radar, ville, ⚙) · CH+/CH− : villes · Retour sur les أذكار : masquer · Retour : quitter</span></div>
  <div id="updDlg"><div class="box"><h3 id="udT">⬆ Nouvelle version disponible</h3><p id="udP"></p><div><button class="pri" id="udGo">Installer maintenant</button><button id="udLater">Plus tard</button></div></div></div>
  <div id="adhanOv"><div class="a1">🕌 حان وقت الأذان</div><div class="a2" id="adhanName"></div><div class="a3">OK ou Retour : arrêter l'adhan</div></div>
  <div id="pmonth"></div>
+ <div id="nclock"></div>
  <div id="rfull"><div id="rfmap" class="rmap" style="width:1920px;height:1080px;border-radius:0"></div></div>
  <div id="settings"><div class="wrap" id="setWrap"></div></div>
  <div id="picker"><div class="wrap" id="pickWrap"></div></div>
@@ -259,7 +274,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 /* ================= Utilitaires ================= */
 const $=s=>document.querySelector(s);
 const DREAM=/dream=1/.test(location.search);
-const WEB_VERSION=10; /* version de l'affichage (mise à jour à chaud) */
+const WEB_VERSION=11; /* version de l'affichage (mise à jour à chaud) */
 const DEF_UPD='https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/update.json';
 const fmt1=v=>v==null||isNaN(v)?'--':(Math.round(v*10)/10).toFixed(1).replace('.',',');
 const fmt0=v=>v==null||isNaN(v)?'--':String(Math.round(v)).replace('-','−');
@@ -282,11 +297,11 @@ const DEFAULT_CFG={
   refreshMin:15,sensorMin:10,night:{on:true,from:23,to:6},shift:true,
   tuya:{region:'eu',id:'',secret:''},ha:{url:'',token:''},
   ch:[{name:'Salon',src:'none'},{name:'Chambre',src:'none'},{name:'Extérieur balcon',src:'none'}],
-  updUrl:DEF_UPD
+  updUrl:DEF_UPD,remindMin:10,adhkar:true,adhkarDelay:15,jumua:true,ramadan:'auto'
 };
 /* home = ville par défaut au démarrage ; favs = favoris ; loc = ville affichée */
 let cfg=Object.assign({},DEFAULT_CFG,Store.get('cfg')||{});
-cfg.ch=(cfg.ch||DEFAULT_CFG.ch).slice(0,3);while(cfg.ch.length<3)cfg.ch.push({name:'Sonde '+(cfg.ch.length+1),src:'none'});
+cfg.night=Object.assign({mode:'dim'},cfg.night||{});cfg.ch=(cfg.ch||DEFAULT_CFG.ch).slice(0,3);while(cfg.ch.length<3)cfg.ch.push({name:'Sonde '+(cfg.ch.length+1),src:'none'});
 const CH_COL=['var(--c1)','var(--c2)','var(--c3)'];
 const locKey=l=>l?(+l.lat).toFixed(3)+','+(+l.lon).toFixed(3):'';
 if(!cfg.home)cfg.home=cfg.loc;
@@ -357,7 +372,7 @@ function tick(){
   if(n.getSeconds()===0||!$('#hijri').textContent){
     try{$('#hijri').textContent=new Intl.DateTimeFormat('ar-MA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(n);}catch(e){}
     nightCheck();renderSun();
-  }else if(n.getSeconds()%15===0)renderPrayers();
+  }else if(n.getSeconds()%15===0){renderPrayers();nightCheck();}
 }
 const locNow=()=>Date.now()+(W?W.utc_offset_seconds*1000:0);
 function locMs(s){const[d,t]=s.split('T');const[y,m,dd]=d.split('-').map(Number);const[h,mi]=(t||'0:0').split(':').map(Number);return Date.UTC(y,m-1,dd,h,mi);}
@@ -375,9 +390,17 @@ function renderSun(){
     t=`☀ ${hm(rise)} → ${hm(set)} (${Math.floor(dl/60)} h ${pad(Math.round(dl%60))}) &nbsp;·&nbsp; `+t;}}
   $('#sunline').innerHTML=t;renderPrayers();
 }
+let nightWake=0;
 function nightCheck(){const h=new Date().getHours(),n=cfg.night;let on=false;
   if(n&&n.on){on=n.from>n.to?(h>=n.from||h<n.to):(h>=n.from&&h<n.to);}
-  $('#stage').classList.toggle('night-dim',on&&!$('#settings').classList.contains('open'));}
+  const busy=['#settings','#picker','#pmonth','#rfull','#updDlg'].some(x=>{const e=$(x);return e&&e.classList.contains('open');});
+  const clock=on&&n.mode==='clock'&&!busy&&Date.now()-nightWake>5*6e4&&!(typeof adhanOn==='function'&&adhanOn());
+  $('#nclock').classList.toggle('on',clock);if(clock)renderNClock();
+  $('#stage').classList.toggle('night-dim',on&&n.mode!=='clock'&&!busy);}
+function renderNClock(){const n=new Date();let p='',w='';
+  try{const pr=$('#pray .nx');if(pr)p=pr.innerText.replace(/\n/g,'  ');}catch(e){}
+  if(W)w=`${esc(cfg.loc.name)} · ${fmt0(W.current.temperature_2m)}° · ${WMO[W.current.weather_code]||''}`;
+  $('#nclock').innerHTML=`<div class="t num">${pad(n.getHours())}:${pad(n.getMinutes())}</div><div class="d">${JOURS[n.getDay()]} ${n.getDate()} ${MOIS[n.getMonth()]}</div><div class="p">${esc(p)}</div><div class="w">${w}</div><div class="h">Horloge de nuit · une touche pour afficher la météo</div>`;}
 
 /* ================= Données Internet (Open-Meteo) ================= */
 function todayIdx(){if(!W)return-1;return W.daily.time.indexOf(W.current.time.slice(0,10));}
@@ -407,7 +430,7 @@ async function loadWeather(){
 }
 
 /* ================= Rendu ================= */
-function renderAll(){renderLocBar();renderPrayers();if(!W)return;renderHero();renderTiles();renderDays();renderHourly();renderSun();renderChannels();}
+function renderAll(){renderLocBar();renderPrayers();if(!W)return;if(hView==='week')renderWeek();renderHero();renderTiles();renderDays();renderHourly();renderSun();renderChannels();}
 function comfort(t,h){if(t==null||h==null)return null;
   if(t>=20&&t<=26&&h>=40&&h<=65)return{k:'ok',txt:'Confort',col:'#4ADE80'};
   if(h>75)return{k:'mid',txt:'Humide',col:'#60A5FA'};if(h<30)return{k:'mid',txt:'Sec',col:'#FDBA74'};
@@ -433,16 +456,22 @@ function renderHero(){
 }
 function renderAlerts(){
   const c=W.current,ti=todayIdx(),d=W.daily,ni=nowIdx(),h=W.hourly,a=[];
-  const g=Math.max(c.wind_gusts_10m||0,d.wind_gusts_10m_max?d.wind_gusts_10m_max[ti]||0:0);
-  if(g>=80)a.push(['red','💨 Vent violent '+fmt0(g)+' km/h']);else if(g>=55)a.push(['','💨 Rafales '+fmt0(g)+' km/h']);
-  if(d.temperature_2m_max[ti]>=38)a.push(['red','🔥 Forte chaleur']);
-  if(d.temperature_2m_min[ti]<=3)a.push(['','❄ Risque de froid / gel']);
+  /* vigilance sur 48 h (aujourd'hui, demain, après-demain) */
+  const dn=k=>k===0?"Auj.":k===1?'Demain':JC[new Date(locMs(d.time[ti+k])).getUTCDay()];
+  for(let k=0;k<3&&ti+k<d.time.length;k++){const i=ti+k,L=dn(k);
+    const g=d.wind_gusts_10m_max?d.wind_gusts_10m_max[i]||0:0,r=d.precipitation_sum[i]||0,tx=d.temperature_2m_max[i],tn=d.temperature_2m_min[i],wc=d.weather_code[i];
+    let rh=0;for(let x=h.time.indexOf(d.time[i]+'T00:00'),e=x+24;x>=0&&x<e&&x<h.time.length;x++)rh=Math.max(rh,h.precipitation[x]||0);
+    if(g>=90)a.push(['red',`🔴 ${L} : vent violent ${fmt0(g)} km/h`,3]);else if(g>=65)a.push(['',`🟠 ${L} : rafales ${fmt0(g)} km/h`,2]);
+    if(r>=30||rh>=10)a.push(['red',`🔴 ${L} : pluie forte ${fmt0(r)} mm`,3]);else if(r>=15||rh>=5)a.push(['',`🟠 ${L} : fortes pluies ${fmt0(r)} mm`,2]);
+    if(tx>=40)a.push(['red',`🔴 ${L} : canicule ${fmt0(tx)}°`,3]);else if(tx>=36)a.push(['',`🟠 ${L} : forte chaleur ${fmt0(tx)}°`,2]);
+    if(tn<=0)a.push(['red',`🔴 ${L} : gel ${fmt0(tn)}°`,3]);else if(tn<=3)a.push(['',`🟠 ${L} : froid ${fmt0(tn)}°`,2]);
+    if(wc>=95)a.push(['',`⚡ ${L} : orages`,2]);}
   let pr=0,ph=-1;for(let i=ni;i<ni+6&&i<h.time.length;i++){if((h.precipitation_probability[i]||0)>pr){pr=h.precipitation_probability[i];ph=i-ni;}}
-  if(pr>=60)a.push(['',`🌧 Pluie probable ${ph<=0?'maintenant':'dans '+ph+' h'} (${pr} %)`]);
-  if(wxType(c.weather_code)==='storm')a.push(['red','⚡ Orage']);
-  if(AQ&&AQ.current){if((AQ.current.dust||0)>=150)a.push(['red','🌫 Poussière / sable élevé']);if((AQ.current.european_aqi||0)>=80)a.push(['red','😷 Air de mauvaise qualité']);}
-  if(MAR&&MAR.current.wave_height>=3.5)a.push(['','🌊 Mer agitée '+fmt1(MAR.current.wave_height)+' m']);
-  if(!a.length)a.push(['ok','✓ Aucune alerte météo']);
+  if(pr>=60)a.push(['',`🌧 Pluie probable ${ph<=0?'maintenant':'dans '+ph+' h'} (${pr} %)`,1]);
+  if(AQ&&AQ.current){if((AQ.current.dust||0)>=150)a.push(['red','🌫 Poussière / sable élevé',2]);if((AQ.current.european_aqi||0)>=80)a.push(['red','😷 Air de mauvaise qualité',2]);}
+  if(MAR&&MAR.current.wave_height>=3.5)a.push(['','🌊 Mer agitée '+fmt1(MAR.current.wave_height)+' m',1]);
+  a.sort((x,y)=>y[2]-x[2]);
+  if(!a.length)a.push(['ok','✓ Aucune vigilance sur 48 h',0]);
   $('#alerts').innerHTML=a.slice(0,3).map(x=>`<span class="chip ${x[0]}">${x[1]}</span>`).join('');
 }
 const CARD=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
@@ -600,6 +629,7 @@ function move(dir){
 }
 document.addEventListener('focusout',e=>{if(e.target&&e.target.dataset)e.target.dataset.edit='';});
 document.addEventListener('keydown',ev=>{
+  if($('#nclock').classList.contains('on')){ev.preventDefault();ev.stopImmediatePropagation();nightWake=Date.now();nightCheck();return;}
   const k=ev.key,map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};const el=document.activeElement;
   if(adhanOn()&&(k==='Enter'||k==='Escape'||k==='Backspace')){ev.preventDefault();stopAdhan();return;}
   if($('#pmonth').classList.contains('open')){ev.preventDefault();
@@ -618,11 +648,12 @@ document.addEventListener('keydown',ev=>{
   if(!$('#picker').classList.contains('open')&&!$('#settings').classList.contains('open')){
     if(k==='ChannelUp'||k==='PageUp'){ev.preventDefault();cycleFav(-1);}if(k==='ChannelDown'||k==='PageDown'){ev.preventDefault();cycleFav(1);}}
 });
-window.handleBack=function(){if($('#pmonth').classList.contains('open')){closePrayMonth();return true;}if($('#updDlg').classList.contains('open')){closeUpd(true);return true;}if(adhanOn()){stopAdhan();return true;}if($('#rfull').classList.contains('open')){closeRadarFull();return true;}if($('#picker').classList.contains('open')){closePicker();return true;}if($('#settings').classList.contains('open')){closeSettings();return true;}
+window.handleBack=function(){if($('#nclock').classList.contains('on')){nightWake=Date.now();nightCheck();return true;}if($('#pmonth').classList.contains('open')){closePrayMonth();return true;}if($('#updDlg').classList.contains('open')){closeUpd(true);return true;}if(adhanOn()){stopAdhan();return true;}if($('#rfull').classList.contains('open')){closeRadarFull();return true;}if($('#picker').classList.contains('open')){closePicker();return true;}if($('#settings').classList.contains('open')){closeSettings();return true;}
+  if(adkOn()){adkDismiss=adkKey;adhkarHide();return true;}
   if(selDay!=null){selDay=null;renderDays();renderHourly();return true;}return false;};
 $('#gear').onclick=()=>showSettings();
 $('#pray').onclick=()=>{pmOff=0;showPrayMonth();};
-$('#tabC').onclick=()=>setHView('chart');$('#tabR').onclick=()=>setHView('radar');$('#rcard').onclick=()=>openRadarFull();
+$('#tabC').onclick=()=>setHView('chart');$('#tabW').onclick=()=>setHView('week');$('#tabR').onclick=()=>setHView('radar');$('#rcard').onclick=()=>openRadarFull();
 
 /* ================= Réglages ================= */
 let draft=null;
@@ -638,14 +669,15 @@ function showSettings(){
   <div class="fr"><label>Adresse de mise à jour</label>${inp('uU',draft.updUrl||DEF_UPD,DEF_UPD)}</div>
   <div class="btns"><button id="uChk">Vérifier maintenant</button><button class="pri" id="uInst" style="display:none">Installer la nouvelle version</button></div>
   <div class="status" id="updStat">${esc(lastUpdMsg)}</div>
+  <h2>📱 Régler depuis le téléphone</h2><div id="rqr"></div>
   <div class="help">Astuce : pour saisir les clés longues, utilisez l'appli <b>Google TV</b> sur votre téléphone (clavier + coller).</div>
   <h2>📍 Villes</h2><div class="help">Par défaut : <b>${esc(cfg.home.name)}</b> · ${cfg.favs.length} favori(s)</div>
   <div class="btns"><button class="pri" id="sCities">Gérer les villes et favoris</button></div>
   <h2>🖥 Affichage</h2>
   <div class="fr"><label>Actualisation météo</label>${sel('sRef',[[10,'10 min'],[15,'15 min'],[30,'30 min'],[60,'1 h']],draft.refreshMin)}</div>
-  <div class="fr"><label>Mode nuit (écran atténué)</label>${sel('sNight',[[1,'Activé'],[0,'Désactivé']],draft.night.on?1:0)}</div>
+  <div class="fr"><label>La nuit</label>${sel('sNight',[['dim','Écran atténué'],['clock','Horloge de nuit (grande horloge)'],['off','Rien']],draft.night.on===false?'off':(draft.night.mode||'dim'))}</div>
   <div class="fr"><label>Nuit de … à …</label><div style="display:flex;gap:12px">${sel('sNf',hrs,draft.night.from)}${sel('sNt',hrs,draft.night.to)}</div></div>
-  <div class="fr"><label>Carte du bas</label>${sel('sHv',[['auto','Alterner courbe / radar (30 s)'],['chart','Courbe 24 h'],['radar','Radar']],draft.hView||'auto')}</div>
+  <div class="fr"><label>Carte du bas</label>${sel('sHv',[['auto','Alterner courbe / radar / semaine (30 s)'],['chart','Courbe 24 h'],['radar','Radar'],['week','Semaine']],draft.hView||'auto')}</div>
   <div class="fr"><label>Anti-marquage (léger décalage)</label>${sel('sShift',[[1,'Activé'],[0,'Désactivé']],draft.shift?1:0)}</div>
   <h2>📡 Sondes CH1 – CH3</h2>
   <div class="help">Sans sonde, l'appli affiche les données Internet. Une fois vos capteurs achetés (WiFi, ou Zigbee + passerelle Tuya), choisissez la source de chaque canal. « Démo » permet de voir l'affichage avec des valeurs simulées.</div>
@@ -670,6 +702,10 @@ function showSettings(){
   <div class="help">Priorité au fichier officiel publié sur GitHub (horaires lus sur le calendrier des Habous). S'il manque le jour ou la ville, l'appli calcule elle-même avec la convention des Habous.<br><b>${esc(Store.get('prayStat')||'')}</b></div>
   <div class="fr"><label>Afficher les prières</label>${sel('pOn',[[1,'Oui'],[0,'Non']],draft.pray===false?0:1)}</div>
   <div class="fr"><label>Adhan automatique</label>${sel('aMode',[['all','Les 5 prières'],['nofajr','Toutes sauf الصبح'],['off','Désactivé']],draft.adhan||'all')}</div>
+  <div class="fr"><label>Rappel avant la prière</label>${sel('rMin',[[0,'Désactivé'],[5,'5 min avant'],[10,'10 min avant'],[15,'15 min avant'],[20,'20 min avant']],draft.remindMin==null?10:draft.remindMin)}</div>
+  <div class="fr"><label>أذكار après la prière</label><div style="display:flex;gap:12px">${sel('akOn',[[1,'Oui'],[0,'Non']],draft.adhkar===false?0:1)}${sel('akDl',[[10,'10 min après l\'adhan'],[15,'15 min après'],[20,'20 min après'],[25,'25 min après']],draft.adhkarDelay||15)}</div></div>
+  <div class="fr"><label>Rappel du vendredi</label>${sel('jOn',[[1,'Oui'],[0,'Non']],draft.jumua===false?0:1)}</div>
+  <div class="fr"><label>Mode Ramadan</label>${sel('rmd',[['auto','Automatique (mois de رمضان)'],['on','Toujours'],['off','Jamais']],draft.ramadan||'auto')}</div>
   <div class="fr"><label>Volume de l'adhan</label>${sel('aVol',[[100,'100 %'],[80,'80 %'],[60,'60 %'],[40,'40 %'],[25,'25 %']],draft.adhanVol||100)}</div>
   <div class="btns"><button id="aTest">▶ Écouter l'adhan</button><button id="aStop">■ Arrêter</button></div>
   <div class="help">${hasAdhan()?'L\'adhan de la ville par défaut (<b>'+esc(cfg.home.name)+'</b>) se lance à l\'heure, même si une autre application est ouverte. Rien ne sonne quand le téléviseur est en veille.':'⚠ L\'adhan nécessite l\'application 1.3 : installez-la depuis la section Mises à jour ci-dessus.'}</div>
@@ -685,15 +721,16 @@ function showSettings(){
   $('#sTest').onclick=async()=>{readForm();const keep=cfg;cfg=draft;tuyaTok=null;$('#sStat').textContent='Test en cours…';await readSensors();
     $('#sStat').textContent=cfg.ch.map((c,i)=>`CH${i+1} ${c.name} : `+(c.src==='none'?'non configurée':chState[i].err?'❌ '+chState[i].err:`✅ ${fmt1(chState[i].t)} °C · ${fmt0(chState[i].h)} %`)).join('\n');cfg=keep;};
   const ai=appInfo();$('#verInfo').textContent=`Application ${ai?ai.versionName+' ('+ai.versionCode+')':'(navigateur)'} · Affichage v${WEB_VERSION}. L'affichage se met à jour tout seul ; une nouvelle version de l'application demande une confirmation à l'écran.`;
+  renderRemote();
   $('#uChk').onclick=()=>checkUpdate(true);$('#uInst').onclick=installUpdate;showInstallBtn();
   $('#aTest').onclick=()=>{if(hasAdhan()){try{TVBridge.setAdhanVolume(+$('#aVol').value);TVBridge.testAdhan('تجربة الأذان');}catch(e){}}};$('#aStop').onclick=()=>stopAdhan();
   $('#sClear').onclick=()=>{[0,1,2].forEach(i=>Store.set('hist_'+i,[]));$('#sStat').textContent='Historique effacé.';};
   setTimeout(()=>$('#sSave').focus({preventScroll:true}),50);
 }
 function readForm(){const v=id=>$('#'+id).value.trim();
-  draft.refreshMin=+v('sRef');draft.sensorMin=+v('sSen');draft.night={on:v('sNight')==='1',from:+v('sNf'),to:+v('sNt')};draft.shift=v('sShift')==='1';draft.hView=v('sHv');
+  draft.refreshMin=+v('sRef');draft.sensorMin=+v('sSen');draft.night={on:v('sNight')!=='off',mode:v('sNight')==='off'?(cfg.night.mode||'dim'):v('sNight'),from:+v('sNf'),to:+v('sNt')};draft.shift=v('sShift')==='1';draft.hView=v('sHv');
   draft.ch=draft.ch.map((c,i)=>({name:v('cN'+i)||('Sonde '+(i+1)),src:v('cS'+i),dev:v('cD'+i),et:v('cEt'+i),eh:v('cEh'+i),url:v('cU'+i),pt:v('cPt'+i),ph:v('cPh'+i)}));
-  draft.updUrl=v('uU')||DEF_UPD;draft.pray=v('pOn')==='1';draft.adhan=v('aMode');draft.adhanVol=+v('aVol');draft.prayUrl=v('pU')||DEF_PRAY;draft.tuya={region:v('tR'),id:v('tI'),secret:v('tS')};draft.ha={url:v('hU'),token:v('hT')};}
+  draft.updUrl=v('uU')||DEF_UPD;draft.pray=v('pOn')==='1';draft.adhan=v('aMode');draft.remindMin=+v('rMin');draft.adhkar=v('akOn')==='1';draft.adhkarDelay=+v('akDl');draft.jumua=v('jOn')==='1';draft.ramadan=v('rmd');draft.adhanVol=+v('aVol');draft.prayUrl=v('pU')||DEF_PRAY;draft.tuya={region:v('tR'),id:v('tI'),secret:v('tS')};draft.ha={url:v('hU'),token:v('hT')};}
 function saveSettings(){readForm();const prayChanged=draft.prayUrl!==cfg.prayUrl;draft.loc=cfg.loc;draft.home=cfg.home;draft.favs=cfg.favs;const locChanged=false;
   if(draft.tuya.id!==cfg.tuya.id||draft.tuya.secret!==cfg.tuya.secret)tuyaTok=null;
   cfg=draft;Store.set('cfg',cfg);lastSched='';closeSettings();startTimers();hAlternate();pushAdhan();if(prayChanged)loadPrayFile();renderPrayers();if(locChanged){selDay=null;loadWeather();}else renderAll();readSensors();}
@@ -761,13 +798,27 @@ async function drawMap(id,z){
   show();
 }
 let hView='chart',hAltT=0,rfZoom=7;
-function setHView(v){hView=v;$('#tabC').classList.toggle('act',v==='chart');$('#tabR').classList.toggle('act',v==='radar');
+function renderWeek(){if(!W)return;const d=W.daily,ti=todayIdx();if(ti<0)return;const idx=[];for(let i=ti;i<ti+7&&i<d.time.length;i++)idx.push(i);
+  const Wd=1130,Ht=316,top=70,bot=168,colW=(Wd-40)/idx.length,lo=Math.min(...idx.map(i=>d.temperature_2m_min[i])),hi=Math.max(...idx.map(i=>d.temperature_2m_max[i]));
+  const y=v=>bot-(v-lo)/((hi-lo)||1)*(bot-top);const rmax=Math.max(10,...idx.map(i=>d.precipitation_sum[i]||0));
+  let s='';const px=k=>20+colW*k+colW/2,mx=idx.map((i,k)=>[px(k),y(d.temperature_2m_max[i])]),mn=idx.map((i,k)=>[px(k),y(d.temperature_2m_min[i])]);
+  idx.forEach((i,k)=>{const r=d.precipitation_sum[i]||0,bh=r/rmax*56,x=px(k);
+    s+=`<rect x="${x-colW*.3}" y="${Ht-30-bh}" width="${colW*.6}" height="${bh}" rx="5" fill="#60A5FA" opacity=".55"/>`;
+    if(r>=0.5)s+=`<text x="${x}" y="${Ht-36-bh}" fill="#93C5FD" font-size="17" text-anchor="middle">${fmt1(r)} mm</text>`;
+    const dt=new Date(locMs(d.time[i]));s+=`<text x="${x}" y="${Ht-6}" fill="rgba(235,242,255,.7)" font-size="19" text-anchor="middle">${k===0?"Aujourd'hui":JC[dt.getUTCDay()]+' '+dt.getUTCDate()}</text>`;
+    s+=`<svg x="${x-21}" y="0" width="42" height="42" viewBox="0 0 100 100">${icon(d.weather_code[i],1,false)}</svg>`;});
+  s+=`<path d="${smoothPath(mx)}" fill="none" stroke="#FB923C" stroke-width="4"/><path d="${smoothPath(mn)}" fill="none" stroke="#60A5FA" stroke-width="4"/>`;
+  mx.forEach((p,k)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#FB923C"/><text x="${p[0]}" y="${p[1]-12}" fill="#FDBA74" font-size="21" text-anchor="middle" font-weight="500">${fmt0(d.temperature_2m_max[idx[k]])}°</text>`);
+  mn.forEach((p,k)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#60A5FA"/><text x="${p[0]}" y="${p[1]+26}" fill="#93C5FD" font-size="21" text-anchor="middle">${fmt0(d.temperature_2m_min[idx[k]])}°</text>`);
+  $('#wchart').innerHTML=s;}
+function setHView(v){hView=v;$('#tabC').classList.toggle('act',v==='chart');$('#tabR').classList.toggle('act',v==='radar');$('#tabW').classList.toggle('act',v==='week');
+  $('#wchart').style.display=v==='week'?'block':'none';if(v==='week')renderWeek();
   $('#hchart').style.display=v==='chart'?'block':'none';$('#rcard').style.display=v==='radar'?'block':'none';
   $('#hLeg').style.display=v==='chart'?'':'none';$('#hTitle').style.display=v==='chart'?'':'none';
   if(v==='radar')drawMap('rcard',7);else stopMap('rcard');}
 function hAlternate(){clearInterval(hAltT);const m=cfg.hView||'auto';
-  if(m==='auto'){hAltT=setInterval(()=>{if(selDay==null&&!$('#rfull').classList.contains('open')&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#hourly')))setHView(hView==='chart'?'radar':'chart');},30000);setHView('chart');}
-  else setHView(m==='radar'?'radar':'chart');}
+  if(m==='auto'){hAltT=setInterval(()=>{if(selDay==null&&!$('#rfull').classList.contains('open')&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#hourly')))setHView(hView==='chart'?'radar':hView==='radar'?'week':'chart');},30000);setHView('chart');}
+  else setHView(['radar','week'].includes(m)?m:'chart');}
 function openRadarFull(){$('#rfull').classList.add('open');drawMap('rfmap',rfZoom);}
 function closeRadarFull(){stopMap('rfmap');$('#rfull').classList.remove('open');$('#rfmap').innerHTML='';const r=$('#rcard');r&&r.offsetParent&&r.focus({preventScroll:true});}
 
@@ -833,7 +884,42 @@ function renderPrayers(){const el=$('#pray');if(!el||cfg.pray===false){if(el)el.
     :`<div class="nx"><span class="n">${tName}</span><span class="t num">${tTime}</span><span class="c">${cd}</span></div>`;
   el.innerHTML=head+`<div class="pb"><i style="width:${pct.toFixed(1)}%"></i></div><div class="row5">`+
     PR.map((p,i)=>`<div class="${i===cur||(cur<0&&i===ni)||(cur<0&&ni<0&&i===0)?'on':(nm>=mins[i]?'past':'')}">${p[1]}<b class="num">${T[p[0]]}</b></div>`).join('')+'</div>';
-  $('#praySrc').textContent=T.src==='off'?'✓ Habous (officiel)':'calculé (convention Habous)';}
+  $('#praySrc').textContent=T.src==='off'?'✓ Habous (officiel)':'calculé (convention Habous)';
+  extrasTick({T,mins,ni,cur,nm,dTo,tName,tTime,iso,nowL});}
+/* ---- Rappel, Ramadan, Jumu'a, أذكار ---- */
+const ADHKAR=[{"t":"بعد السلام من كل صلاة","a":"أَسْتَغْفِرُ اللهَ","n":3,"s":""},{"t":"بعد السلام من كل صلاة","a":"اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ","n":0,"s":""},{"t":"بعد السلام من كل صلاة","a":"لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ","n":0,"s":""},{"t":"بعد السلام من كل صلاة","a":"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ، لَا إِلَهَ إِلَّا اللهُ وَلَا نَعْبُدُ إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلَّا اللهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ","n":0,"s":""},{"t":"بعد السلام من كل صلاة","a":"اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ","n":0,"s":"دبر كل صلاة"},{"t":"التسبيح","a":"سُبْحَانَ اللهِ","n":33,"s":""},{"t":"التسبيح","a":"الْحَمْدُ لِلَّهِ","n":33,"s":""},{"t":"التسبيح","a":"اللهُ أَكْبَرُ","n":33,"s":""},{"t":"التسبيح","a":"لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ","n":0,"s":"تمام المائة"},{"t":"آية الكرسي","a":"اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَئُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ","n":0,"s":"سورة البقرة، الآية 255"},{"t":"المعوذات","a":"قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ","n":0,"s":"سورة الإخلاص"},{"t":"المعوذات","a":"قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ","n":0,"s":"سورة الفلق"},{"t":"المعوذات","a":"قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ","n":0,"s":"سورة الناس"},{"t":"بعد الصبح والمغرب","a":"لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ","n":10,"s":""},{"t":"بعد الصبح والمغرب","a":"اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ","n":7,"s":""},{"t":"بعد الصبح والمغرب","a":"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا","n":0,"s":"بعد صلاة الصبح خاصة"}];
+let bandMsg=null,adkKey='',adkDismiss='',adkT=0,adkI=0;
+function showBand(txt,cls,ms){bandMsg={txt,cls,until:Date.now()+ms};paintBand(null);}
+function paintBand(auto){const b=$('#fband');let m=bandMsg&&Date.now()<bandMsg.until?bandMsg:auto;
+  if(!m){b.className='';b.textContent='';return;}b.textContent=m.txt;b.className='on '+(m.cls||'');}
+function isRamadan(iso){if(cfg.ramadan==='on')return true;if(cfg.ramadan==='off')return false;
+  const T=officialDay(iso,cfg.loc);if(T&&PRAYFILE){const m=(PRAYFILE.villes||[]).flatMap(v=>v.months||[]).find(mm=>(mm.days||[]).some(x=>x.greg===iso));if(m)return /رمضان/.test(m.hijriMonth);}
+  return /رمضان/.test(hijriOf(new Date(iso+'T12:00:00')));}
+const cdTxt=m=>m>=60?`بعد ${Math.floor(m/60)} س ${pad(m%60)} د`:`بعد ${m} د`;
+function extrasTick(o){const{T,mins,cur,nm,dTo,tName,tTime,iso,nowL}=o;let auto=null;
+  if(cfg.pray!==false){
+    const rem=+(cfg.remindMin==null?10:cfg.remindMin);
+    if(rem>0&&cur<0&&dTo>0&&dTo<=rem)auto={txt:`🕌 ${tName} ${cdTxt(dTo)} · ${tTime}`,cls:''};
+    else if(isRamadan(iso)){const imsak=toMin(T.fajr)-10,ift=toMin(T.maghrib);
+      if(nm<imsak)auto={txt:`🌙 رمضان · الإمساك ${pad(Math.floor(imsak/60))}:${pad(imsak%60)} · ${cdTxt(Math.ceil(imsak-nm))}`,cls:'blue'};
+      else if(nm<ift)auto={txt:`🌙 رمضان · الإفطار ${T.maghrib} · ${cdTxt(Math.ceil(ift-nm))}`,cls:'blue'};
+      else{const T2=dayTimes(isoAdd(iso,1));if(T2){const im2=toMin(T2.fajr)-10;auto={txt:`🌙 رمضان مبارك · إمساك الغد ${pad(Math.floor(im2/60))}:${pad(im2%60)}`,cls:'blue'};}}}
+    else if(cfg.jumua!==false&&nowL.getUTCDay()===5&&nm>=8*60&&nm<toMin(T.dhuhr))
+      auto={txt:`🕌 يوم الجمعة · صلاة الجمعة ${T.dhuhr} · ${cdTxt(Math.ceil(toMin(T.dhuhr)-nm))}`,cls:''};
+    adhkarCheck(T,mins,nm,iso);}
+  else{adhkarHide();}
+  paintBand(auto);}
+function adhkarCheck(T,mins,nm,iso){if(cfg.adhkar===false||DREAM){adhkarHide();return;}
+  const dl=+(cfg.adhkarDelay||15);let k=-1;for(let i=0;i<5;i++)if(nm>=mins[i]+dl&&nm<mins[i]+dl+12)k=i;
+  if(k<0){adhkarHide();return;}const key=iso+'|'+k;if(adkDismiss===key)return;
+  if(adkKey!==key){adkKey=key;adkI=0;const extra=k===0||k===3;adk.list=ADHKAR.filter(x=>extra||x.t!=='بعد الصبح والمغرب');adkShow();}}
+const adk={list:[]};
+function adkShow(){clearTimeout(adkT);const L=adk.list;if(!L.length)return;const it=L[adkI%L.length],len=it.a.length;
+  const fs=len<40?46:len<120?36:len<250?29:24;
+  $('#adk').innerHTML=`<div class="t">أذكار بعد الصلاة · ${esc(it.t)}</div><div class="a" style="font-size:${fs}px">${esc(it.a)}</div>${it.n?`<div class="n">× ${it.n}</div>`:''}${it.s?`<div class="s">${esc(it.s)}</div>`:''}<div class="pg">${adkI%L.length+1} / ${L.length} · Retour : masquer</div>`;
+  $('#adk').classList.add('on');adkT=setTimeout(()=>{adkI++;adkShow();},Math.max(12000,9000+len*60));}
+function adhkarHide(){clearTimeout(adkT);$('#adk').classList.remove('on');adkKey='';}
+const adkOn=()=>$('#adk').classList.contains('on');
 
 /* ---- Horaires du mois (OK sur le bloc prières) ---- */
 const AR_DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -942,6 +1028,25 @@ function renderRes(){$('#pRes').innerHTML=`<div class="help">Résultats :</div>`
 function closePicker(){$('#picker').classList.remove('open');$('#pickWrap').innerHTML='';
   if($('#settings').classList.contains('open')){setTimeout(()=>{const b=$('#sCities');b&&(b.focus({preventScroll:true}),ensureVisible(b));},80);}
   else{nightCheck();setTimeout(()=>{const c=$('#lbCur');c&&c.focus({preventScroll:true});},40);}}
+
+/* ================= Réglage depuis le téléphone (QR code) ================= */
+function loadQR(cb){if(window.qrcode)return cb();const s=document.createElement('script');s.src='file:///android_asset/qrcode.js';
+  s.onload=cb;s.onerror=()=>{const t=document.createElement('script');t.src='qrcode.js';t.onload=cb;t.onerror=cb;document.head.appendChild(t);};document.head.appendChild(s);}
+function renderRemote(){const box=$('#rqr');if(!box)return;let ri=null;try{ri=window.TVBridge&&TVBridge.remoteInfo?JSON.parse(TVBridge.remoteInfo()):null;}catch(e){}
+  if(!ri){box.innerHTML='<div class="help">Disponible avec l\'application 1.5 : installez-la depuis Mises à jour ci-dessus.</div>';return;}
+  if(!ri.ip){box.innerHTML='<div class="help">Le téléviseur n\'est pas connecté au réseau local.</div>';return;}
+  const url=`http://${ri.ip}:${ri.port}/?k=${ri.k}`;
+  box.innerHTML=`<div class="q" id="qrImg"></div><div><div class="help" style="margin:0">Scannez ce code avec l'appareil photo du téléphone, <b>connecté au même Wi-Fi</b> que le téléviseur, ou ouvrez :</div>
+    <div class="u">http://${ri.ip}:${ri.port}</div><div class="help" style="margin:0">Code : <b>${ri.k}</b> — villes, prières, adhan, sondes, Tuya… se règlent avec le clavier du téléphone.</div></div>`;
+  loadQR(()=>{try{const q=qrcode(0,'M');q.addData(url);q.make();$('#qrImg').innerHTML=q.createSvgTag({cellSize:6,margin:0});}catch(e){$('#qrImg').textContent='QR indisponible';}});}
+window.onRemoteCfg=function(){const n=Store.get('cfg');if(!n)return;
+  if($('#settings').classList.contains('open'))closeSettings();if($('#picker').classList.contains('open'))closePicker();
+  const oldKey=locKey(cfg.loc);cfg=Object.assign({},DEFAULT_CFG,n);cfg.night=Object.assign({mode:'dim'},cfg.night||{});
+  cfg.ch=(cfg.ch||DEFAULT_CFG.ch).slice(0,3);while(cfg.ch.length<3)cfg.ch.push({name:'Sonde '+(cfg.ch.length+1),src:'none'});
+  if(!cfg.home)cfg.home=cfg.loc;if(!Array.isArray(cfg.favs)||!cfg.favs.length)cfg.favs=[cfg.home];
+  tuyaTok=null;lastSched='';startTimers();hAlternate();pushAdhan();readSensors();nightCheck();
+  if(locKey(cfg.loc)!==oldKey){selDay=null;loadWeather();}else renderAll();
+  showBand('📱 Réglages reçus du téléphone','blue',8000);};
 
 /* ================= Mises à jour (sans clé USB) ================= */
 let UPD=null,lastUpdMsg='';

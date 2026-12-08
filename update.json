@@ -1,9 +1,9 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4",
+  "versionCode": 6,
+  "versionName": "1.5",
   "apk": "https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/MeteoTV.apk",
-  "webVersion": 10,
+  "webVersion": 11,
   "web": "https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/index.html",
   "minApp": 2,
-  "notes": "Horaires de prière du mois"
+  "notes": "Rappel avant la prière, Ramadan, Jumu'a, adhkar, vigilance 48 h, semaine, horloge de nuit, réglage depuis le téléphone"
 }
