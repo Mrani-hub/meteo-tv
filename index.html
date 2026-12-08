@@ -101,6 +101,8 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 #chans .t i{font-style:normal;font-size:26px;margin-left:4px}
 #chans .h{font-size:20px;color:var(--dim);margin-top:2px}
 #chans .off{opacity:.45}
+#chans .note .tx{font-size:22px;color:#FEF3C7;line-height:1.3;max-height:58px;overflow:hidden;white-space:normal;max-width:470px}
+#chans .note .meta{color:#D6B96A}
 #chans .spark{display:block;margin-top:4px}
 
 /* tiles */
@@ -150,14 +152,15 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 #pmonth .hd .sp{flex:1}#pmonth .hd .k{font-size:20px;color:var(--dim)}
 #pmonth table{width:100%;border-collapse:collapse;direction:rtl;font-variant-numeric:tabular-nums}
 #pmonth th{font-size:22px;color:#F4C24D;font-weight:500;padding:6px 0;border-bottom:2px solid rgba(244,194,77,.5)}
-#pmonth td{font-size:22px;text-align:center;padding:2px 0;height:28px;color:rgba(235,242,255,.85)}
+#pmonth td{font-size:21px;text-align:center;padding:1px 0;height:27px;color:rgba(235,242,255,.85)}
 #pmonth tr:nth-child(even) td{background:rgba(255,255,255,.035)}
 #pmonth tr.fri td{color:#6EE7B7}
 #pmonth tr.today td{background:rgba(244,194,77,.22)!important;color:#fff;font-weight:600}
 #pmonth td.src{font-size:15px;color:var(--dim2)}
 #pray[data-f]{border-radius:16px;padding:2px 6px;margin-left:-6px;margin-right:-6px;cursor:pointer}
-#fband{display:none;font-size:22px;padding:2px 18px;border-radius:999px;background:rgba(244,194,77,.18);border:1px solid rgba(244,194,77,.55);color:#FDE68A;direction:rtl;unicode-bidi:plaintext;margin-top:-4px}
+#fband{display:none;font-size:22px;padding:2px 18px;border-radius:999px;background:rgba(244,194,77,.18);border:1px solid rgba(244,194,77,.55);color:#FDE68A;margin-top:-4px}
 #fband.on{display:inline-block}#fband.on~.keys{display:none}
+#fband.tip{background:rgba(74,222,128,.12);border-color:rgba(74,222,128,.45);color:#BBF7D0}
 #fband.blue{background:rgba(96,165,250,.16);border-color:rgba(96,165,250,.5);color:#BFDBFE}
 #adk{position:absolute;inset:0;z-index:3;display:none;background:linear-gradient(160deg,#0f2a2a 0%,#0d1f33 100%);border-radius:26px;padding:22px 30px;direction:rtl;text-align:center;flex-direction:column;justify-content:center}
 #adk.on{display:flex}
@@ -274,7 +277,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 /* ================= Utilitaires ================= */
 const $=s=>document.querySelector(s);
 const DREAM=/dream=1/.test(location.search);
-const WEB_VERSION=11; /* version de l'affichage (mise à jour à chaud) */
+const WEB_VERSION=12; /* version de l'affichage (mise à jour à chaud) */
 const DEF_UPD='https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/update.json';
 const fmt1=v=>v==null||isNaN(v)?'--':(Math.round(v*10)/10).toFixed(1).replace('.',',');
 const fmt0=v=>v==null||isNaN(v)?'--':String(Math.round(v)).replace('-','−');
@@ -550,7 +553,11 @@ function renderChannels(){
     html+=`<div class="row"><span class="bar" style="background:var(--ext)"></span><div><div class="nm" style="color:var(--ext)">EXT · ${esc(cfg.loc.name)}</div>
       <div class="meta">Internet · ↑${fmt0(W.daily.temperature_2m_max[ti])}° ↓${fmt0(W.daily.temperature_2m_min[ti])}°</div>${spark(ser,'#7DD3FC',200,22)}</div>
       <div class="vals"><div class="t num">${fmt1(W.current.temperature_2m)}<i>°C</i></div><div class="h num">💧 ${fmt0(W.current.relative_humidity_2m)} %</div></div></div>`;}
+  const notes=activeNotes();let rows=W?1:0;
+  notes.slice(0,3).forEach(n=>{rows++;html+=`<div class="row note"><span class="bar" style="background:#F4C24D"></span><div><div class="tx">📌 ${esc(n.text)}</div>
+    <div class="meta">${n.from?esc(n.from)+' · ':''}${n.until?"jusqu'à "+noteWhen(n.until):''}</div></div><div></div></div>`;});
   cfg.ch.forEach((ch,i)=>{const s=chState[i]||{},col=CH_COL[i];
+    if(ch.src==='none'&&(notes.length||rows>=4))return;rows++;
     if(ch.src==='none'){html+=`<div class="row off"><span class="bar" style="background:${col}"></span><div><div class="nm">CH${i+1} · ${esc(ch.name)}</div><div class="meta">Non configurée — Réglages ⚙ › Sondes</div></div><div class="vals"><div class="t num">--<i>°C</i></div></div></div>`;return;}
     const H=hist(i),today=new Date();today.setHours(0,0,0,0);const td=H.filter(p=>p[0]>=today.getTime()&&p[1]!=null).map(p=>p[1]);
     let trend='';if(H.length>2&&s.t!=null){const old=H.find(p=>Date.now()-p[0]<75*6e4);if(old&&old[1]!=null){const dd=s.t-old[1];trend=dd>.3?' ↗':dd<-.3?' ↘':' →';}}
@@ -886,12 +893,51 @@ function renderPrayers(){const el=$('#pray');if(!el||cfg.pray===false){if(el)el.
     PR.map((p,i)=>`<div class="${i===cur||(cur<0&&i===ni)||(cur<0&&ni<0&&i===0)?'on':(nm>=mins[i]?'past':'')}">${p[1]}<b class="num">${T[p[0]]}</b></div>`).join('')+'</div>';
   $('#praySrc').textContent=T.src==='off'?'✓ Habous (officiel)':'calculé (convention Habous)';
   extrasTick({T,mins,ni,cur,nm,dTo,tName,tTime,iso,nowL});}
+/* ---- Messages familiaux (envoyés depuis le téléphone) ---- */
+function activeNotes(){const n=(cfg.notes||[]).filter(x=>x&&x.text&&(!x.until||x.until>Date.now()));return n;}
+function noteWhen(ms){const d=new Date(ms),t=new Date(),tm=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1);
+  const hh=pad(d.getHours())+':'+pad(d.getMinutes());if(d.toDateString()===t.toDateString())return hh;if(d.toDateString()===tm.toDateString())return 'demain '+hh;return JC[d.getDay()]+' '+d.getDate()+' '+hh;}
+/* ---- Conseil du jour ---- */
+function advice(){if(!W||W._key!==locKey(cfg.loc))return[];const h=W.hourly,ni=nowIdx(),d=W.daily,ti=todayIdx(),o=[],end=Math.min(h.time.length,ni+12);
+  let pmax=0,psum=0,tmin=99,tmax=-99,fog=false;for(let i=ni;i<end;i++){pmax=Math.max(pmax,h.precipitation_probability[i]||0);psum+=h.precipitation[i]||0;
+    tmin=Math.min(tmin,h.temperature_2m[i]);tmax=Math.max(tmax,h.temperature_2m[i]);if(i<ni+6&&[45,48].includes(h.weather_code[i]))fog=true;}
+  const c=W.current,rainNow=['rain','drizzle','storm'].includes(wxType(c.weather_code));
+  if(rainNow)o.push('☔ Il pleut : parapluie !');else if(pmax>=50||psum>=1)o.push('☔ Prenez un parapluie');
+  if(tmin<=10)o.push('🧥 Manteau chaud conseillé');else if(tmin<=15)o.push('🧥 Une veste sera utile');
+  if(tmax>=30)o.push('💧 Pensez à bien boire');
+  const hr=new Date(locNow()).getUTCHours();if((d.uv_index_max[ti]||0)>=6&&hr<16)o.push('🧢 UV forts : casquette et crème');
+  if((d.wind_gusts_10m_max?d.wind_gusts_10m_max[ti]:0)>=50)o.push('💨 Vent fort aujourd\'hui');
+  if(fog)o.push('🌫 Brouillard : prudence sur la route');
+  if(AQ&&AQ.current&&(AQ.current.dust||0)>=100)o.push('😷 Poussière : gardez les fenêtres fermées');
+  if(!o.length&&tmax>=18&&tmax<=28&&pmax<20)o.push('😊 Beau temps : profitez-en');
+  return o;}
+/* ---- Occasions islamiques (calendrier marocain) ---- */
+const OCC=[[9,1,'بداية رمضان','début du Ramadan'],[9,27,'ليلة القدر','nuit du 27 Ramadan'],[10,1,'عيد الفطر','Aïd al-Fitr'],[12,9,'يوم عرفة','jour de Arafat'],
+  [12,10,'عيد الأضحى','Aïd al-Adha'],[1,1,'رأس السنة الهجرية','Nouvel an hégirien'],[1,10,'عاشوراء','Achoura'],[3,12,'المولد النبوي','Mawlid']];
+function umq(d){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric'}).formatToParts(d);
+  return{m:+p.find(x=>x.type==='month').value,d:+p.find(x=>x.type==='day').value};}catch(e){return null;}}
+function hijriShift(){/* décalage (jours) entre Umm al-Qura et le calendrier officiel marocain, tiré du fichier des Habous */
+  try{const v=(PRAYFILE.villes||[])[0],m=v.months[v.months.length-1],L=m.days[m.days.length-1];const u=umq(new Date(L.greg+'T12:00:00'));
+    let k=u.d-(+L.hijri);if(k>15)k-=30;if(k<-15)k+=30;return Math.abs(k)<=2?k:0;}catch(e){return 0;}}
+let OCC_CACHE=null;
+function occasions(){const today=new Date();today.setHours(12,0,0,0);const key=today.toDateString();if(OCC_CACHE&&OCC_CACHE.key===key)return OCC_CACHE.list;
+  const sh=hijriShift(),list=[];
+  for(let k=0;k<400&&list.length<4;k++){const d=new Date(today.getTime()+k*864e5),u=umq(new Date(d.getTime()-sh*864e5));if(!u)break;
+    const o=OCC.find(x=>x[0]===u.m&&x[1]===u.d);if(o&&!list.some(x=>x.ar===o[2]))list.push({ar:o[2],fr:o[3],days:k,date:d});}
+  OCC_CACHE={key,list};return list;}
+function occLine(){const o=occasions()[0];if(!o)return null;
+  if(o.days===0)return{txt:`🎉 ${o.ar} · ${/عيد/.test(o.ar)?'عيد مبارك سعيد':o.fr}`,cls:'',hot:true};
+  if(o.days<=45)return{txt:`🗓 ${o.ar} · ${o.days===1?'demain':'dans '+o.days+' jours'} (${o.date.getDate()} ${MOIS[o.date.getMonth()]}, ±1 j)`,cls:'blue',hot:o.days<=3};
+  return null;}
+
 /* ---- Rappel, Ramadan, Jumu'a, أذكار ---- */
 const ADHKAR=[{"t":"بعد السلام من كل صلاة","a":"أَسْتَغْفِرُ اللهَ","n":3,"s":""},{"t":"بعد السلام من كل صلاة","a":"اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ","n":0,"s":""},{"t":"بعد السلام من كل صلاة","a":"لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ","n":0,"s":""},{"t":"بعد السلام من كل صلاة","a":"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ، لَا إِلَهَ إِلَّا اللهُ وَلَا نَعْبُدُ إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلَّا اللهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ","n":0,"s":""},{"t":"بعد السلام من كل صلاة","a":"اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ","n":0,"s":"دبر كل صلاة"},{"t":"التسبيح","a":"سُبْحَانَ اللهِ","n":33,"s":""},{"t":"التسبيح","a":"الْحَمْدُ لِلَّهِ","n":33,"s":""},{"t":"التسبيح","a":"اللهُ أَكْبَرُ","n":33,"s":""},{"t":"التسبيح","a":"لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ","n":0,"s":"تمام المائة"},{"t":"آية الكرسي","a":"اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَئُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ","n":0,"s":"سورة البقرة، الآية 255"},{"t":"المعوذات","a":"قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ","n":0,"s":"سورة الإخلاص"},{"t":"المعوذات","a":"قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ","n":0,"s":"سورة الفلق"},{"t":"المعوذات","a":"قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ","n":0,"s":"سورة الناس"},{"t":"بعد الصبح والمغرب","a":"لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ","n":10,"s":""},{"t":"بعد الصبح والمغرب","a":"اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ","n":7,"s":""},{"t":"بعد الصبح والمغرب","a":"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا","n":0,"s":"بعد صلاة الصبح خاصة"}];
 let bandMsg=null,adkKey='',adkDismiss='',adkT=0,adkI=0;
 function showBand(txt,cls,ms){bandMsg={txt,cls,until:Date.now()+ms};paintBand(null);}
 function paintBand(auto){const b=$('#fband');let m=bandMsg&&Date.now()<bandMsg.until?bandMsg:auto;
-  if(!m){b.className='';b.textContent='';return;}b.textContent=m.txt;b.className='on '+(m.cls||'');}
+  if(!m){b.className='';b.textContent='';return;}
+  const t=esc(m.txt),ar=!/[A-Za-zÀ-ÿ]/.test(m.txt);b.dir=ar?'rtl':'ltr';
+  b.innerHTML=ar?t:t.replace(/[\u0600-\u06FF][\u0600-\u06FF\s]*[\u0600-\u06FF]/g,x=>`<bdi>${x}</bdi>`);b.className='on '+(m.cls||'');}
 function isRamadan(iso){if(cfg.ramadan==='on')return true;if(cfg.ramadan==='off')return false;
   const T=officialDay(iso,cfg.loc);if(T&&PRAYFILE){const m=(PRAYFILE.villes||[]).flatMap(v=>v.months||[]).find(mm=>(mm.days||[]).some(x=>x.greg===iso));if(m)return /رمضان/.test(m.hijriMonth);}
   return /رمضان/.test(hijriOf(new Date(iso+'T12:00:00')));}
@@ -908,6 +954,10 @@ function extrasTick(o){const{T,mins,cur,nm,dTo,tName,tTime,iso,nowL}=o;let auto=
       auto={txt:`🕌 يوم الجمعة · صلاة الجمعة ${T.dhuhr} · ${cdTxt(Math.ceil(toMin(T.dhuhr)-nm))}`,cls:''};
     adhkarCheck(T,mins,nm,iso);}
   else{adhkarHide();}
+  if(!auto){const oc=occLine(),adv=advice();
+    if(oc&&oc.hot)auto=oc;
+    else{const pool=[];if(adv.length)pool.push({txt:'💡 '+adv.slice(0,3).join(' · '),cls:'tip'});if(oc)pool.push(oc);
+      if(pool.length)auto=pool[Math.floor(Date.now()/20000)%pool.length];}}
   paintBand(auto);}
 function adhkarCheck(T,mins,nm,iso){if(cfg.adhkar===false||DREAM){adhkarHide();return;}
   const dl=+(cfg.adhkarDelay||15);let k=-1;for(let i=0;i<5;i++)if(nm>=mins[i]+dl&&nm<mins[i]+dl+12)k=i;
@@ -948,6 +998,7 @@ function showPrayMonth(){
   const src=nOff===nd?'✓ Habous (officiel)':nOff?`${nOff} jours officiels, les autres calculés`:'calculé (convention Habous)';
   $('#pmonth').innerHTML=`<div class="hd"><h1>🕌 ${esc(cfg.loc.name)} — ${MOIS[mo]} ${y}</h1><span class="hj">${esc(hFirst)} – ${esc(hLast)}</span><span class="sp"></span>
     <span class="k">${src} · ◀ ▶ mois précédent / suivant · Retour : fermer</span></div>
+    <div class="k" dir="ltr" style="margin:-4px 0 8px;font-size:19px">${occasions().map(o=>`🗓 <bdi>${o.ar}</bdi> : ${o.date.getDate()} ${MOIS[o.date.getMonth()]} ${o.date.getFullYear()} (${o.days===0?"aujourd'hui":'J−'+o.days})`).join(' &nbsp;·&nbsp; ')} <span style="color:var(--dim2)">— dates à ±1 jour selon l'observation du croissant</span></div>
     <table><thead><tr><th>اليوم</th><th>التاريخ</th><th>الهجري</th><th>الصبح</th><th>الشروق</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
   $('#pmonth').classList.add('open');$('#stage').classList.remove('night-dim');}
 function closePrayMonth(){$('#pmonth').classList.remove('open');$('#pmonth').innerHTML='';pmOff=0;nightCheck();const p=$('#pray');p&&p.focus({preventScroll:true});}
@@ -1039,6 +1090,22 @@ function renderRemote(){const box=$('#rqr');if(!box)return;let ri=null;try{ri=wi
   box.innerHTML=`<div class="q" id="qrImg"></div><div><div class="help" style="margin:0">Scannez ce code avec l'appareil photo du téléphone, <b>connecté au même Wi-Fi</b> que le téléviseur, ou ouvrez :</div>
     <div class="u">http://${ri.ip}:${ri.port}</div><div class="help" style="margin:0">Code : <b>${ri.k}</b> — villes, prières, adhan, sondes, Tuya… se règlent avec le clavier du téléphone.</div></div>`;
   loadQR(()=>{try{const q=qrcode(0,'M');q.addData(url);q.make();$('#qrImg').innerHTML=q.createSvgTag({cellSize:6,margin:0});}catch(e){$('#qrImg').textContent='QR indisponible';}});}
+function closeAllOverlays(){if($('#settings').classList.contains('open'))closeSettings();if($('#picker').classList.contains('open'))closePicker();
+  if($('#pmonth').classList.contains('open'))closePrayMonth();if($('#rfull').classList.contains('open'))closeRadarFull();if($('#updDlg').classList.contains('open'))closeUpd(true);}
+window.onRemoteCmd=function(o){if(!o||!o.cmd)return;nightWake=Date.now();nightCheck();
+  switch(o.cmd){
+    case'city':{const f=cfg.favs[+o.i];if(f){closeAllOverlays();showCity(f);}break;}
+    case'fav':closeAllOverlays();cycleFav(+o.d||1);break;
+    case'home':closeAllOverlays();if(!sameLoc(cfg.loc,cfg.home))showCity(cfg.home);break;
+    case'stopAdhan':stopAdhan();break;
+    case'testAdhan':try{TVBridge.testAdhan('تجربة الأذان');}catch(e){}break;
+    case'radar':if($('#rfull').classList.contains('open'))closeRadarFull();else{closeAllOverlays();openRadarFull();}break;
+    case'month':if($('#pmonth').classList.contains('open'))closePrayMonth();else{closeAllOverlays();pmOff=0;showPrayMonth();}break;
+    case'view':closeAllOverlays();setHView(o.v);break;
+    case'update':checkUpdate(true);break;
+    case'reload':location.reload();break;
+    case'notes':cfg.notes=(o.notes||[]).filter(n=>n&&n.text);saveCfg();renderChannels();if(o.flash)showBand('📌 '+o.flash,'',10000);break;}
+  return true;};
 window.onRemoteCfg=function(){const n=Store.get('cfg');if(!n)return;
   if($('#settings').classList.contains('open'))closeSettings();if($('#picker').classList.contains('open'))closePicker();
   const oldKey=locKey(cfg.loc);cfg=Object.assign({},DEFAULT_CFG,n);cfg.night=Object.assign({mode:'dim'},cfg.night||{});
