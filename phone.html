@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Météo TV — réglages</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,sans-serif;background:#0b1426;color:#f3f7ff}
+header{position:sticky;top:0;background:#0f2a52;padding:14px 16px;display:flex;align-items:center;gap:10px;z-index:2;box-shadow:0 2px 10px #0008}
+header h1{font-size:19px;margin:0;flex:1}
+main{padding:12px 14px 90px;max-width:640px;margin:0 auto}
+section{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;margin:12px 0}
+h2{font-size:17px;margin:2px 0 10px;color:#7dd3fc}
+label{display:block;font-size:13px;color:#aab6cc;margin:10px 0 4px}
+input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff}
+select option{background:#14213d}
+button{font-size:15px;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff}
+button.pri{background:#2563eb;border-color:#3b82f6;font-weight:600}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.fav{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.fav span{flex:1}.fav button{padding:6px 10px;font-size:13px}
+.res button{display:block;width:100%;text-align:right;margin:6px 0}
+.note{font-size:13px;color:#aab6cc;line-height:1.5}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px;background:#0f2a52;display:flex;gap:10px;align-items:center}
+#msg{flex:1;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{padding:13px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{padding:8px 12px}
+textarea{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;min-height:70px;font-family:inherit}
+.note{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}.note span{flex:1;font-size:15px}.note small{color:#d6b96a;display:block}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#065f46;padding:8px 16px;border-radius:999px;font-size:14px;display:none;z-index:5}
+.ch{border-top:1px solid rgba(255,255,255,.1);margin-top:12px;padding-top:6px}
+</style></head><body>
+<header><h1>📺 Météo TV — réglages</h1></header>
+<div id="toast"></div><main id="m"><p class="note">Chargement…</p></main>
+<div id="bar"><span id="msg"></span><button class="pri" id="save">Envoyer au téléviseur</button></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),K=new URLSearchParams(location.search).get('k')||'';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let C=null;
+const sel=(id,opts,v)=>`<select id="${id}">${opts.map(o=>`<option value="${o[0]}" ${String(o[0])===String(v)?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+const inp=(id,v,ph)=>`<input id="${id}" value="${esc(v||'')}" placeholder="${esc(ph||'')}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+const same=(a,b)=>a&&b&&Math.abs(a.lat-b.lat)<.001&&Math.abs(a.lon-b.lon)<.001;
+const SRC=[['none','Aucune'],['tuya','Tuya / Smart Life'],['ha','Home Assistant'],['json','URL JSON'],['demo','Démo']];
+const hrs=[...Array(24).keys()].map(h=>[h,String(h).padStart(2,'0')+' h']);
+async function load(){
+  if(!K){$('#m').innerHTML='<p class="note">Code manquant : scannez le QR code affiché sur le téléviseur.</p>';return;}
+  try{const r=await fetch('/api/cfg?k='+K);if(r.status===403)throw new Error('code périmé : rescannez le QR code du téléviseur');C=await r.json()||{};}
+  catch(e){$('#m').innerHTML=`<p class="note">Impossible de lire les réglages (${esc(e.message)}).</p>`;return;}
+  C.loc=C.loc||{name:'Rabat',country:'Maroc',lat:34.0209,lon:-6.8416};C.home=C.home||C.loc;C.favs=C.favs&&C.favs.length?C.favs:[C.home];
+  C.night=C.night||{on:true,from:23,to:6};C.tuya=C.tuya||{region:'eu'};C.ha=C.ha||{};C.ch=C.ch||[{},{},{}];while(C.ch.length<3)C.ch.push({name:'Sonde',src:'none'});
+  render();}
+function favHtml(){return C.favs.map((f,i)=>`<div class="fav"><span>${same(f,C.home)?'★ ':''}${esc(f.name)} <small style="color:#8899b3">${esc(f.country||'')}</small></span>
+  <button data-h="${i}">${same(f,C.home)?'Défaut ✓':'Par défaut'}</button><button data-u="${i}" ${i?'':'disabled'}>▲</button><button data-d="${i}" ${C.favs.length<2?'disabled':''}>✕</button></div>`).join('');}
+function render(){
+  let cs=[];try{const dn=new Intl.DisplayNames(['fr'],{type:'region'});cs='MA FR ES DZ TN EG SA AE TR BE CH CA US GB DE IT NL PT QA SN'.split(' ').map(c=>[c,dn.of(c)]);}catch(e){cs=[['MA','Maroc']];}
+  $('#m').innerHTML=`
+  <section><h2>🎮 Télécommande</h2>
+   <div class="chips" id="favBtns">${C.favs.map((f,i)=>`<button data-c="${i}">${same(f,C.home)?'★ ':''}${esc(f.name)}</button>`).join('')}</div>
+   <div class="grid" style="margin-top:10px">
+    <button data-cmd="fav" data-d="-1">◀ Ville précédente</button><button data-cmd="fav" data-d="1">Ville suivante ▶</button>
+    <button data-cmd="home">🏠 Accueil</button><button data-cmd="month">📅 Prières du mois</button>
+    <button data-cmd="radar">🗺 Radar plein écran</button><button data-cmd="view" data-v="week">📈 Semaine</button>
+    <button data-cmd="stopAdhan">⏹ Arrêter l'adhan</button><button data-cmd="testAdhan">▶ Tester l'adhan</button>
+    <button data-cmd="update">🔄 Mise à jour</button><button data-cmd="reload">↻ Recharger</button></div></section>
+  <section><h2>📌 Message sur le téléviseur</h2>
+   <textarea id="noteText" placeholder="Ex. : Rendez-vous médecin à 17 h"></textarea>
+   <div class="row" style="margin-top:8px"><input id="noteFrom" placeholder="Signé (facultatif)" value="${esc(localStorage.getItem('mtvFrom')||'')}">
+    ${sel('noteDur',[['1h','1 heure'],['3h','3 heures'],['soir',"Jusqu'à ce soir 23 h"],['demain','Jusqu\'à demain soir'],['3j','3 jours'],['7j','7 jours']],'soir')}</div>
+   <div class="row" style="margin-top:8px"><button class="pri" id="nsend">Afficher sur la TV</button></div>
+   <div id="notes"></div></section>
+  <section><h2>📍 Villes</h2><div id="favs">${favHtml()}</div>
+   <label>Ajouter une ville</label><div class="row">${sel('pc',cs,'MA')}<input id="pq" placeholder="Nom de la ville"></div>
+   <div class="row" style="margin-top:8px"><button id="pgo">Rechercher</button></div><div class="res" id="pres"></div></section>
+  <section><h2>🕌 Prières</h2>
+   <label>Afficher les prières</label>${sel('pray',[[1,'Oui'],[0,'Non']],C.pray===false?0:1)}
+   <label>Adhan automatique</label>${sel('adhan',[['all','Les 5 prières'],['nofajr','Toutes sauf الصبح'],['off','Désactivé']],C.adhan||'all')}
+   <label>Volume de l'adhan</label>${sel('adhanVol',[[100,'100 %'],[80,'80 %'],[60,'60 %'],[40,'40 %'],[25,'25 %']],C.adhanVol||100)}
+   <label>Rappel avant la prière</label>${sel('remindMin',[[0,'Désactivé'],[5,'5 min avant'],[10,'10 min avant'],[15,'15 min avant'],[20,'20 min avant']],C.remindMin==null?10:C.remindMin)}
+   <label>أذكار après la prière</label>${sel('adhkar',[[1,'Oui'],[0,'Non']],C.adhkar===false?0:1)}
+   <label>Délai avant les أذكار (après l'adhan)</label>${sel('adhkarDelay',[[10,'10 min'],[15,'15 min'],[20,'20 min'],[25,'25 min']],C.adhkarDelay||15)}
+   <label>Rappel du vendredi (الجمعة)</label>${sel('jumua',[[1,'Oui'],[0,'Non']],C.jumua===false?0:1)}
+   <label>Mode Ramadan</label>${sel('ramadan',[['auto','Automatique (mois de رمضان)'],['on','Toujours'],['off','Jamais']],C.ramadan||'auto')}</section>
+  <section><h2>🖥 Affichage</h2>
+   <label>Langue de l'écran / لغة الشاشة</label>${sel('lang',[['fr','Français'],['ar','العربية']],C.lang||'fr')}
+   <label>La nuit</label>${sel('nightMode',[['dim','Écran atténué'],['clock','Horloge de nuit'],['off','Rien']],C.night.on===false?'off':(C.night.mode||'dim'))}
+   <div class="row"><div><label>De</label>${sel('nf',hrs,C.night.from)}</div><div><label>À</label>${sel('nt',hrs,C.night.to)}</div></div>
+   <label>Carte du bas</label>${sel('hView',[['auto','Alterner courbe / radar / semaine'],['chart','Courbe 24 h'],['radar','Radar'],['week','Semaine']],C.hView||'auto')}
+   <label>Actualisation météo</label>${sel('refreshMin',[[10,'10 min'],[15,'15 min'],[30,'30 min'],[60,'1 h']],C.refreshMin||15)}</section>
+  <section><h2>📡 Sondes</h2>
+   <label>Lecture des sondes</label>${sel('sensorMin',[[2,'2 min'],[5,'5 min'],[10,'10 min'],[15,'15 min'],[30,'30 min']],C.sensorMin||10)}
+   ${C.ch.map((c,i)=>`<div class="ch"><b>CH${i+1}</b><label>Nom</label>${inp('cN'+i,c.name)}<label>Source</label>${sel('cS'+i,SRC,c.src||'none')}
+     <label>ID appareil Tuya</label>${inp('cD'+i,c.dev)}<label>Entités HA (température / humidité)</label><div class="row">${inp('cEt'+i,c.et,'sensor.x_temperature')}${inp('cEh'+i,c.eh,'sensor.x_humidity')}</div>
+     <label>URL JSON et chemins (temp. / hum.)</label>${inp('cU'+i,c.url,'http://192.168.1.50/data')}<div class="row" style="margin-top:6px">${inp('cPt'+i,c.pt,'temperature')}${inp('cPh'+i,c.ph,'humidity')}</div></div>`).join('')}</section>
+  <section><h2>☁ Tuya / Smart Life</h2>
+   <label>Data center</label>${sel('tR',[['eu','Europe centrale'],['eu-w','Europe de l\'Ouest'],['us','Amérique Ouest'],['us-e','Amérique Est'],['cn','Chine'],['in','Inde']],C.tuya.region||'eu')}
+   <label>Access ID</label>${inp('tI',C.tuya.id)}<label>Access Secret</label>${inp('tS',C.tuya.secret)}</section>
+  <section><h2>🏠 Home Assistant</h2><label>Adresse</label>${inp('hU',C.ha.url,'http://192.168.1.10:8123')}<label>Jeton longue durée</label>${inp('hT',C.ha.token)}</section>
+  <p class="note">Les réglages sont envoyés directement au téléviseur sur votre réseau Wi-Fi.</p>`;
+  bindRemote();renderNotes();
+  bindFav();$('#pgo').onclick=search;$('#pq').onkeydown=e=>{if(e.key==='Enter')search();};}
+function bindFav(){$('#favs').innerHTML=favHtml();
+  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{C.home=C.favs[+b.dataset.h];bindFav();});
+  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const i=+b.dataset.u,f=C.favs.splice(i,1)[0];C.favs.splice(i-1,0,f);bindFav();});
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const f=C.favs.splice(+b.dataset.d,1)[0];if(same(f,C.home))C.home=C.favs[0];bindFav();});}
+async function search(){const q=$('#pq').value.trim();if(q.length<2)return;$('#pres').innerHTML='<p class="note">Recherche…</p>';
+  try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=fr&format=json&countryCode=${$('#pc').value}`);const j=await r.json();
+    const R=j.results||[];$('#pres').innerHTML=R.length?R.map((x,k)=>`<button data-k="${k}">＋ ${esc(x.name)}${x.admin1?', '+esc(x.admin1):''} · ${esc(x.country||'')}</button>`).join(''):'<p class="note">Aucun résultat.</p>';
+    document.querySelectorAll('#pres button').forEach(b=>b.onclick=()=>{const x=R[+b.dataset.k],l={name:x.name,admin:x.admin1||'',country:x.country||'',lat:x.latitude,lon:x.longitude};
+      if(!C.favs.some(f=>same(f,l)))C.favs.push(l);$('#pres').innerHTML='';$('#pq').value='';bindFav();});
+  }catch(e){$('#pres').innerHTML='<p class="note">Erreur réseau.</p>';}}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200);}
+async function cmd(o){try{const r=await fetch('/api/cmd?k='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});if(!r.ok)throw new Error('HTTP '+r.status);toast('✓ Envoyé');return true;}
+  catch(e){toast('❌ '+e.message);return false;}}
+function bindRemote(){document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>cmd({cmd:b.dataset.cmd,d:+b.dataset.d||0,v:b.dataset.v||''}));
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>cmd({cmd:'city',i:+b.dataset.c}));
+  $('#nsend').onclick=async()=>{const t=$('#noteText').value.trim();if(!t)return;const from=$('#noteFrom').value.trim();localStorage.setItem('mtvFrom',from);
+    const n=new Date(),d=$('#noteDur').value;let u;
+    if(d==='1h')u=Date.now()+36e5;else if(d==='3h')u=Date.now()+3*36e5;else if(d==='soir')u=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(n.getHours()>=23?1:0),23,0).getTime();
+    else if(d==='demain')u=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,23,0).getTime();else if(d==='3j')u=Date.now()+3*864e5;else u=Date.now()+7*864e5;
+    C.notes=(C.notes||[]).filter(x=>!x.until||x.until>Date.now());C.notes.unshift({id:Date.now(),text:t,from,until:u});
+    if(await cmd({cmd:'notes',notes:C.notes,flash:t})){$('#noteText').value='';renderNotes();}};}
+function renderNotes(){const L=(C.notes||[]).filter(x=>!x.until||x.until>Date.now());
+  $('#notes').innerHTML=L.length?L.map(n=>`<div class="note"><span>${esc(n.text)}<small>${n.from?esc(n.from)+' · ':''}jusqu'à ${new Date(n.until).toLocaleString('fr-FR',{weekday:'short',hour:'2-digit',minute:'2-digit'})}</small></span><button data-n="${n.id}">✕</button></div>`).join(''):'<p class="note" style="border:0;color:#aab6cc">Aucun message affiché.</p>';
+  document.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{C.notes=(C.notes||[]).filter(x=>String(x.id)!==b.dataset.n);if(await cmd({cmd:'notes',notes:C.notes}))renderNotes();});}
+$('#save').onclick=async()=>{if(!C)return;const v=id=>{const e=$('#'+id);return e?e.value.trim():'';};
+  C.pray=v('pray')==='1';C.adhan=v('adhan');C.adhanVol=+v('adhanVol');C.remindMin=+v('remindMin');C.adhkar=v('adhkar')==='1';C.adhkarDelay=+v('adhkarDelay');
+  C.jumua=v('jumua')==='1';C.ramadan=v('ramadan');const nm=v('nightMode');C.night={on:nm!=='off',mode:nm==='off'?(C.night.mode||'dim'):nm,from:+v('nf'),to:+v('nt')};
+  C.lang=v('lang');C.hView=v('hView');C.refreshMin=+v('refreshMin');C.sensorMin=+v('sensorMin');
+  C.ch=C.ch.map((c,i)=>({name:v('cN'+i)||('Sonde '+(i+1)),src:v('cS'+i),dev:v('cD'+i),et:v('cEt'+i),eh:v('cEh'+i),url:v('cU'+i),pt:v('cPt'+i),ph:v('cPh'+i)}));
+  C.tuya={region:v('tR'),id:v('tI'),secret:v('tS')};C.ha={url:v('hU'),token:v('hT')};
+  if(!C.favs.some(f=>same(f,C.loc)))C.loc=C.home;
+  $('#msg').textContent='Envoi…';
+  try{const r=await fetch('/api/cfg?k='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(C)});if(!r.ok)throw new Error('HTTP '+r.status);
+    $('#msg').textContent='✅ Réglages appliqués sur le téléviseur';}catch(e){$('#msg').textContent='❌ Échec : '+e.message;}};
+load();
+</script></body></html>
