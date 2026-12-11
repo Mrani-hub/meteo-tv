@@ -173,6 +173,11 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 #rqr{display:flex;gap:30px;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:20px;padding:18px 24px}
 #rqr .q{background:#fff;border-radius:14px;padding:8px;width:230px;height:230px;display:flex;align-items:center;justify-content:center}
 #rqr .q svg{width:214px;height:214px}#rqr .u{font-size:30px;font-weight:500;color:#FDE68A;margin:6px 0}
+body.ar .card,body.ar #settings .wrap,body.ar #picker .wrap,body.ar #updDlg .box,body.ar #footer{direction:rtl}
+body.ar .rmap,body.ar .rmap *{direction:ltr}body.ar #hchart,body.ar #wchart{direction:ltr}
+body.ar #alerts{left:auto;right:22px;align-items:flex-end}body.ar .tile .v{text-align:right;padding-right:0}body.ar .tile .corner{right:auto;left:16px}
+body.ar #chans .title{padding-right:64px}body.ar .title{letter-spacing:0}body.ar #clock .time,body.ar .tile .v,body.ar #chans .vals{direction:ltr}
+body.ar #chans .vals{text-align:left}body.ar #days .d .pp{text-align:left}body.ar #days .d .num{direction:ltr}
 #rfull{position:absolute;inset:0;z-index:11;display:none;background:#05080f}
 #rfull.open{display:block}
 /* hourly */
@@ -232,7 +237,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
  <div id="shift">
   <div class="grid1">
     <div class="card" id="clock">
-      <div class="title">Horloge · Prières<span class="sp"></span><span id="praySrc" style="letter-spacing:.04em;text-transform:none;font-size:16px"></span></div>
+      <div class="title">🕌 Prières<span class="sp"></span><span id="praySrc" style="letter-spacing:.04em;text-transform:none;font-size:16px"></span></div>
       <div class="time num" id="time">--:--</div>
       <div class="date" id="date"></div>
       <div class="hijri"><span id="hijri"></span></div>
@@ -277,7 +282,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 /* ================= Utilitaires ================= */
 const $=s=>document.querySelector(s);
 const DREAM=/dream=1/.test(location.search);
-const WEB_VERSION=12; /* version de l'affichage (mise à jour à chaud) */
+const WEB_VERSION=13; /* version de l'affichage (mise à jour à chaud) */
 const DEF_UPD='https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/update.json';
 const fmt1=v=>v==null||isNaN(v)?'--':(Math.round(v*10)/10).toFixed(1).replace('.',',');
 const fmt0=v=>v==null||isNaN(v)?'--':String(Math.round(v)).replace('-','−');
@@ -681,6 +686,7 @@ function showSettings(){
   <h2>📍 Villes</h2><div class="help">Par défaut : <b>${esc(cfg.home.name)}</b> · ${cfg.favs.length} favori(s)</div>
   <div class="btns"><button class="pri" id="sCities">Gérer les villes et favoris</button></div>
   <h2>🖥 Affichage</h2>
+  <div class="fr"><label>Langue / اللغة</label>${sel('sLang',[['fr','Français'],['ar','العربية']],draft.lang||'fr')}</div>
   <div class="fr"><label>Actualisation météo</label>${sel('sRef',[[10,'10 min'],[15,'15 min'],[30,'30 min'],[60,'1 h']],draft.refreshMin)}</div>
   <div class="fr"><label>La nuit</label>${sel('sNight',[['dim','Écran atténué'],['clock','Horloge de nuit (grande horloge)'],['off','Rien']],draft.night.on===false?'off':(draft.night.mode||'dim'))}</div>
   <div class="fr"><label>Nuit de … à …</label><div style="display:flex;gap:12px">${sel('sNf',hrs,draft.night.from)}${sel('sNt',hrs,draft.night.to)}</div></div>
@@ -735,12 +741,12 @@ function showSettings(){
   setTimeout(()=>$('#sSave').focus({preventScroll:true}),50);
 }
 function readForm(){const v=id=>$('#'+id).value.trim();
-  draft.refreshMin=+v('sRef');draft.sensorMin=+v('sSen');draft.night={on:v('sNight')!=='off',mode:v('sNight')==='off'?(cfg.night.mode||'dim'):v('sNight'),from:+v('sNf'),to:+v('sNt')};draft.shift=v('sShift')==='1';draft.hView=v('sHv');
+  draft.refreshMin=+v('sRef');draft.sensorMin=+v('sSen');draft.night={on:v('sNight')!=='off',mode:v('sNight')==='off'?(cfg.night.mode||'dim'):v('sNight'),from:+v('sNf'),to:+v('sNt')};draft.shift=v('sShift')==='1';draft.lang=v('sLang');draft.hView=v('sHv');
   draft.ch=draft.ch.map((c,i)=>({name:v('cN'+i)||('Sonde '+(i+1)),src:v('cS'+i),dev:v('cD'+i),et:v('cEt'+i),eh:v('cEh'+i),url:v('cU'+i),pt:v('cPt'+i),ph:v('cPh'+i)}));
   draft.updUrl=v('uU')||DEF_UPD;draft.pray=v('pOn')==='1';draft.adhan=v('aMode');draft.remindMin=+v('rMin');draft.adhkar=v('akOn')==='1';draft.adhkarDelay=+v('akDl');draft.jumua=v('jOn')==='1';draft.ramadan=v('rmd');draft.adhanVol=+v('aVol');draft.prayUrl=v('pU')||DEF_PRAY;draft.tuya={region:v('tR'),id:v('tI'),secret:v('tS')};draft.ha={url:v('hU'),token:v('hT')};}
-function saveSettings(){readForm();const prayChanged=draft.prayUrl!==cfg.prayUrl;draft.loc=cfg.loc;draft.home=cfg.home;draft.favs=cfg.favs;const locChanged=false;
+function saveSettings(){readForm();const langChanged=(draft.lang||'fr')!==(cfg.lang||'fr');const prayChanged=draft.prayUrl!==cfg.prayUrl;draft.loc=cfg.loc;draft.home=cfg.home;draft.favs=cfg.favs;const locChanged=false;
   if(draft.tuya.id!==cfg.tuya.id||draft.tuya.secret!==cfg.tuya.secret)tuyaTok=null;
-  cfg=draft;Store.set('cfg',cfg);lastSched='';closeSettings();startTimers();hAlternate();pushAdhan();if(prayChanged)loadPrayFile();renderPrayers();if(locChanged){selDay=null;loadWeather();}else renderAll();readSensors();}
+  cfg=draft;Store.set('cfg',cfg);if(langChanged){location.reload();return;}lastSched='';closeSettings();startTimers();hAlternate();pushAdhan();if(prayChanged)loadPrayFile();renderPrayers();if(locChanged){selDay=null;loadWeather();}else renderAll();readSensors();}
 function closeSettings(){$('#settings').classList.remove('open');$('#setWrap').innerHTML='';nightCheck();setTimeout(()=>$('#gear').focus({preventScroll:true}),30);}
 window.openSettings=()=>{if(!DREAM)showSettings();};
 
@@ -891,7 +897,7 @@ function renderPrayers(){const el=$('#pray');if(!el||cfg.pray===false){if(el)el.
     :`<div class="nx"><span class="n">${tName}</span><span class="t num">${tTime}</span><span class="c">${cd}</span></div>`;
   el.innerHTML=head+`<div class="pb"><i style="width:${pct.toFixed(1)}%"></i></div><div class="row5">`+
     PR.map((p,i)=>`<div class="${i===cur||(cur<0&&i===ni)||(cur<0&&ni<0&&i===0)?'on':(nm>=mins[i]?'past':'')}">${p[1]}<b class="num">${T[p[0]]}</b></div>`).join('')+'</div>';
-  $('#praySrc').textContent=T.src==='off'?'✓ Habous (officiel)':'calculé (convention Habous)';
+  $('#praySrc').textContent=`📍 ${T.src==='off'&&T.city?T.city:cfg.loc.name} · `+(T.src==='off'?'✓ Habous (officiel)':'calculé (convention Habous)');
   extrasTick({T,mins,ni,cur,nm,dTo,tName,tTime,iso,nowL});}
 /* ---- Messages familiaux (envoyés depuis le téléphone) ---- */
 function activeNotes(){const n=(cfg.notes||[]).filter(x=>x&&x.text&&(!x.until||x.until>Date.now()));return n;}
@@ -1006,8 +1012,8 @@ function closePrayMonth(){$('#pmonth').classList.remove('open');$('#pmonth').inn
 /* ================= Villes : pays, favoris, ville par défaut ================= */
 const ISO='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
 let COUNTRIES=null;
-function countries(){if(COUNTRIES)return COUNTRIES;let dn=null;try{dn=new Intl.DisplayNames(['fr'],{type:'region'});}catch(e){}
-  COUNTRIES=ISO.map(c=>[c,dn?dn.of(c):c]).sort((a,b)=>a[1].localeCompare(b[1],'fr'));return COUNTRIES;}
+function countries(){if(COUNTRIES)return COUNTRIES;let dn=null;try{dn=new Intl.DisplayNames([cfg.lang==='ar'?'ar':'fr'],{type:'region'});}catch(e){}
+  COUNTRIES=ISO.map(c=>[c,dn?dn.of(c):c]).sort((a,b)=>a[1].localeCompare(b[1],cfg.lang==='ar'?'ar':'fr'));return COUNTRIES;}
 const QUICK={MA:[['Rabat',34.0209,-6.8416],['Salé',34.0331,-6.7985],['Témara',33.9287,-6.9063],['Kénitra',34.261,-6.5802],['Casablanca',33.5731,-7.5898],['Mohammédia',33.6866,-7.383],['El Jadida',33.2316,-8.5007],['Marrakech',31.6295,-7.9811],['Fès',34.0181,-5.0078],['Meknès',33.8935,-5.5473],['Ifrane',33.5228,-5.1106],['Tanger',35.7595,-5.834],['Tétouan',35.5785,-5.3684],['Oujda',34.6814,-1.9086],['Agadir',30.4278,-9.5981],['Essaouira',31.5085,-9.7595],['Laâyoune',27.1253,-13.1625],['Dakhla',23.6848,-15.958]]};
 let pickCountry=Store.get('pickCountry')||'MA',pickRes=[];
 const sameLoc=(a,b)=>locKey(a)===locKey(b);
@@ -1060,7 +1066,7 @@ function showPicker(){if(DREAM)return;$('#stage').classList.remove('night-dim');
   setTimeout(()=>{const f=document.querySelector('#picker [data-a="show"]')||$('#pClose');f.focus({preventScroll:true});},50);}
 async function searchCity(){const q=$('#pQ').value.trim();if(q.length<2){$('#pRes').innerHTML='<div class="help">Tapez au moins 2 lettres.</div>';return;}
   $('#pRes').innerHTML='<div class="help">Recherche…</div>';
-  try{const r=await fetchT(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=15&language=fr&format=json&countryCode=${pickCountry}`);const j=await r.json();
+  try{const r=await fetchT(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=15&language=${cfg.lang==='ar'?'ar':'fr'}&format=json&countryCode=${pickCountry}`);const j=await r.json();
     pickRes=(j.results||[]).map(x=>({name:x.name,admin:x.admin1||'',country:x.country||'',cc:x.country_code||pickCountry,lat:x.latitude,lon:x.longitude}));
     if(!pickRes.length){$('#pRes').innerHTML='<div class="help">Aucune ville trouvée dans ce pays. Vérifiez l\'orthographe ou le pays choisi.</div>';return;}
     renderRes();const f=document.querySelector('#pRes button');f&&(f.focus({preventScroll:true}),ensureVisible(f));
@@ -1107,6 +1113,7 @@ window.onRemoteCmd=function(o){if(!o||!o.cmd)return;nightWake=Date.now();nightCh
     case'notes':cfg.notes=(o.notes||[]).filter(n=>n&&n.text);saveCfg();renderChannels();if(o.flash)showBand('📌 '+o.flash,'',10000);break;}
   return true;};
 window.onRemoteCfg=function(){const n=Store.get('cfg');if(!n)return;
+  if((n.lang||'fr')!==(cfg.lang||'fr')){location.reload();return;}
   if($('#settings').classList.contains('open'))closeSettings();if($('#picker').classList.contains('open'))closePicker();
   const oldKey=locKey(cfg.loc);cfg=Object.assign({},DEFAULT_CFG,n);cfg.night=Object.assign({mode:'dim'},cfg.night||{});
   cfg.ch=(cfg.ch||DEFAULT_CFG.ch).slice(0,3);while(cfg.ch.length<3)cfg.ch.push({name:'Sonde '+(cfg.ch.length+1),src:'none'});
@@ -1148,6 +1155,104 @@ $('#udGo').onclick=()=>{$('#udP').textContent='Téléchargement… puis confirme
 $('#udLater').onclick=()=>closeUpd(true);
 function installUpdate(){if(!newApk())return;updStatus('Téléchargement de la nouvelle version…');TVBridge.installApk(UPD.apk);}
 
+/* ================= Langue : arabe (traduction de l'interface) =================
+   L'interface est écrite en français ; en arabe, chaque texte affiché est traduit
+   au vol (phrases connues, puis mots et formats variables). */
+const AR_PHRASES={
+'Ciel dégagé':'سماء صافية','Plutôt dégagé':'صافٍ في الغالب','Partiellement nuageux':'غائم جزئيًا','Couvert':'غائم',
+'Brouillard givrant':'ضباب متجمد','Brouillard':'ضباب','Bruine légère':'رذاذ خفيف','Bruine dense':'رذاذ كثيف','Bruine verglaçante':'رذاذ متجمد','Bruine':'رذاذ',
+'Pluie faible':'مطر خفيف','Pluie modérée':'مطر معتدل','Forte pluie':'مطر غزير','Pluie verglaçante':'مطر متجمد','Neige faible':'ثلج خفيف','Forte neige':'ثلج كثيف',
+'Grains de neige':'حبيبات ثلج','Averses faibles':'زخات خفيفة','Violentes averses':'زخات قوية','Fortes averses de neige':'زخات ثلجية قوية','Averses de neige':'زخات ثلجية',
+'Averses':'زخات','Orage violent avec grêle':'عاصفة رعدية قوية مع برد','Orage avec grêle':'عاصفة رعدية مع برد','Orage':'عاصفة رعدية','Neige':'ثلج',
+'🕌 Prières':'🕌 الصلاة','✓ Habous (officiel)':'✓ الأوقاف (رسمي)','calculé (convention Habous)':'محسوب (طريقة الأوقاف)','حان الوقت':'حان الوقت',
+'Nouvelle lune':'محاق','Premier croissant':'هلال أول','Premier quartier':'تربيع أول','Gibbeuse croissante':'أحدب متزايد','Pleine lune':'بدر',
+'Gibbeuse décroissante':'أحدب متناقص','Dernier quartier':'تربيع أخير','Dernier croissant':'هلال أخير',
+'Ressenti':'الإحساس','Nuages':'السحب',"Aujourd'hui":'اليوم','indice extérieur':'المؤشر الخارجي','Confort':'مريح','Humide':'رطب','Chaud':'حار','Froid':'بارد','Correct':'مقبول',
+'Chargement…':'جارٍ التحميل…','Données indisponibles':'البيانات غير متاحة',
+'vent violent':'رياح عنيفة','rafales':'هبات رياح','pluie forte':'أمطار قوية','fortes pluies':'أمطار غزيرة','canicule':'موجة حر','forte chaleur':'حرارة مرتفعة',
+'orages':'عواصف رعدية','Pluie probable maintenant':'مطر محتمل الآن','Poussière / sable élevé':'غبار / رمال مرتفعة','Air de mauvaise qualité':'جودة هواء رديئة',
+'Mer agitée':'بحر هائج','✓ Aucune vigilance sur 48 h':'✓ لا يقظة خلال 48 ساعة',
+'Humidité':'الرطوبة','Air sec':'هواء جاف','Air humide':'هواء رطب','Normale':'عادية','Rafales':'الهبات','Pression':'الضغط','En hausse':'في ارتفاع','En baisse':'في انخفاض','Stable':'مستقر',
+'Tendance beau temps':'ميل إلى طقس جميل','Temps perturbé':'طقس مضطرب','Temps variable':'طقس متقلب','Point de rosée':'نقطة الندى','Lourd, moite':'ثقيل ورطب','Un peu lourd':'ثقيل قليلًا',
+'Agréable':'لطيف','Indice UV':'مؤشر الأشعة فوق البنفسجية','Très élevé':'مرتفع جدًا','Faible':'ضعيف','Modéré':'معتدل','Élevé':'مرتفع','Extrême':'شديد',
+"Qualité de l'air":'جودة الهواء','Très mauvais':'سيء جدًا','Médiocre':'رديء','Moyen':'متوسط','Bon':'جيد','Poussière':'الغبار','Indisponible':'غير متاح',
+'Probabilité max':'أقصى احتمال','Pas de pluie prévue 24 h':'لا أمطار متوقعة خلال 24 ساعة','Pluie en cours/imminente':'أمطار حالية أو وشيكة','Vagues':'الأمواج','Visibilité':'الرؤية',
+'Pluie':'الأمطار','Vent':'الرياح','Mer':'البحر','Sec':'جاف','max':'أقصى',
+'Prochaines 24 heures':'الـ24 ساعة القادمة','heure par heure':'ساعة بساعة','━ Température':'━ الحرارة','▮ Probabilité de pluie':'▮ احتمال المطر','Maint.':'الآن',
+'Courbe':'المنحنى','Radar':'الرادار','Semaine':'الأسبوع','Prévisions 7 jours':'توقعات 7 أيام','Demain':'غدًا','Auj.':'اليوم',
+'Sondes':'المجسات','Non configurée — Réglages ⚙ › Sondes':'غير مهيأة — الإعدادات ⚙ › المجسات','Internet':'الإنترنت',"à l'instant":'الآن','DÉMO':'تجريبي',
+'Radar · maintenant':'الرادار · الآن','· modèle':'· نموذج','Forte':'قوية','Radar et prévision indisponibles':'الرادار والتوقعات غير متاحة',
+'Données Open-Meteo':'بيانات Open-Meteo','dernières données affichées':'آخر البيانات معروضة','en attente de réseau':'في انتظار الشبكة','Pas de connexion':'لا اتصال',
+'▲▼◀▶ naviguer · OK : ouvrir (jour, prières, radar, ville, ⚙) · CH+/CH− : villes · Retour sur les أذكار : masquer · Retour : quitter':'▲▼◀▶ التنقل · OK: فتح (يوم، صلاة، رادار، مدينة، ⚙) · CH+/CH−: المدن · رجوع: إخفاء الأذكار أو الخروج',
+'☔ Il pleut : parapluie !':'☔ إنها تمطر: المظلة!','☔ Prenez un parapluie':'☔ خذ مظلة','🧥 Manteau chaud conseillé':'🧥 يُنصح بمعطف دافئ','🧥 Une veste sera utile':'🧥 سترة ستكون مفيدة',
+'💧 Pensez à bien boire':'💧 احرص على شرب الماء','🧢 UV forts : casquette et crème':'🧢 أشعة قوية: قبعة وواقي شمس',"💨 Vent fort aujourd'hui":'💨 رياح قوية اليوم',
+'🌫 Brouillard : prudence sur la route':'🌫 ضباب: الحذر على الطريق','😷 Poussière : gardez les fenêtres fermées':'😷 غبار: أبقوا النوافذ مغلقة','😊 Beau temps : profitez-en':'😊 طقس جميل: استمتعوا به',
+'début du Ramadan':'بداية رمضان','nuit du 27 Ramadan':'ليلة 27 رمضان','Aïd al-Fitr':'عيد الفطر','jour de Arafat':'يوم عرفة','Aïd al-Adha':'عيد الأضحى','Nouvel an hégirien':'رأس السنة الهجرية','Achoura':'عاشوراء','Mawlid':'المولد النبوي',
+'📱 Réglages reçus du téléphone':'📱 وصلت الإعدادات من الهاتف',"dates à ±1 jour selon l'observation du croissant":'التواريخ ±1 يوم حسب رؤية الهلال',
+'mois précédent / suivant':'الشهر السابق / التالي','Retour : fermer':'رجوع: إغلاق','jours officiels, les autres calculés':'أيام رسمية والباقي محسوب',
+'⚙ Réglages':'⚙ الإعدادات','Enregistrer':'حفظ','Annuler':'إلغاء','🔄 Mises à jour':'🔄 التحديثات','Vérifier maintenant':'التحقق الآن','Installer la nouvelle version':'تثبيت النسخة الجديدة',
+'Adresse de mise à jour':'عنوان التحديث','📱 Régler depuis le téléphone':'📱 الضبط من الهاتف','📍 Villes':'📍 المدن','Gérer les villes et favoris':'إدارة المدن والمفضلة',
+'🖥 Affichage':'🖥 العرض','Actualisation météo':'تحديث الطقس','La nuit':'في الليل','Écran atténué':'شاشة خافتة','Horloge de nuit (grande horloge)':'ساعة ليلية (ساعة كبيرة)',
+'Nuit de … à …':'الليل من … إلى …','Carte du bas':'البطاقة السفلية','Alterner courbe / radar / semaine (30 s)':'تناوب المنحنى / الرادار / الأسبوع (30 ث)','Courbe 24 h':'منحنى 24 ساعة',
+'Anti-marquage (léger décalage)':'حماية الشاشة (إزاحة خفيفة)','Activé':'مفعّل','Désactivé':'معطّل','Lecture des sondes':'قراءة المجسات',
+'🕌 Horaires de prière':'🕌 مواقيت الصلاة','Afficher les prières':'عرض الصلوات','Adhan automatique':'الأذان التلقائي','Les 5 prières':'الصلوات الخمس','Toutes sauf':'كلها ما عدا',
+'Rappel avant la prière':'التذكير قبل الصلاة','أذكار après la prière':'الأذكار بعد الصلاة','Rappel du vendredi':'تذكير الجمعة','Mode Ramadan':'وضع رمضان','Automatique (mois de رمضان)':'تلقائي (شهر رمضان)',
+'Toujours':'دائمًا','Jamais':'أبدًا',"Volume de l'adhan":'صوت الأذان',"▶ Écouter l'adhan":'▶ الاستماع إلى الأذان','■ Arrêter':'■ إيقاف','Fichier des horaires':'ملف المواقيت',
+'☁ Compte Tuya / Smart Life':'☁ حساب Tuya / Smart Life','🏠 Home Assistant (optionnel)':'🏠 Home Assistant (اختياري)','Adresse':'العنوان','Jeton longue durée':'رمز طويل الأمد',
+'Tester les sondes':'اختبار المجسات',"Effacer l'historique des sondes":'مسح سجل المجسات','Fermer':'إغلاق','★ Favoris':'★ المفضلة','Affichée':'معروضة','Afficher':'عرض',
+'★ Par défaut':'★ افتراضية','☆ Par défaut':'☆ افتراضية','Par défaut':'افتراضية','✕ Retirer':'✕ حذف','🔎 Choisir une ville dans un pays':'🔎 اختيار مدينة في بلد','Rechercher':'بحث',
+'Villes principales — OK pour afficher :':'المدن الرئيسية — OK للعرض:','Résultats :':'النتائج:','☆ Ajouter aux favoris':'☆ إضافة إلى المفضلة','★ En favori':'★ في المفضلة','Recherche…':'جارٍ البحث…',
+'Tapez au moins 2 lettres.':'اكتب حرفين على الأقل.','Erreur réseau.':'خطأ في الشبكة.','Nom de la ville…':'اسم المدينة…','Rechercher une ville':'بحث عن مدينة',
+'Installer maintenant':'التثبيت الآن','Plus tard':'لاحقًا','Version installée :':'النسخة المثبتة:',"L'installation demande une confirmation à l'écran.":'يتطلب التثبيت تأكيدًا على الشاشة.',
+"OK ou Retour : arrêter l'adhan":'OK أو رجوع: إيقاف الأذان','🕌 حان وقت الأذان':'🕌 حان وقت الأذان','Horloge de nuit · une touche pour afficher la météo':'ساعة ليلية · اضغط أي زر لعرض الطقس',
+'Vérification…':'جارٍ التحقق…','Vérification impossible :':'تعذر التحقق:','À jour':'محدَّث','Nouvel affichage':'عرض جديد','téléchargement…':'جارٍ التنزيل…',
+'Nouvelle application':'تطبيق جديد','disponible':'متوفر','Téléchargement… puis confirmez l\'installation à l\'écran.':'جارٍ التنزيل… ثم أكّد التثبيت على الشاشة.',
+'Scannez ce code avec l\'appareil photo du téléphone,':'امسح هذا الرمز بكاميرا الهاتف،','connecté au même Wi-Fi':'المتصل بنفس شبكة Wi-Fi','que le téléviseur, ou ouvrez :':'مثل التلفاز، أو افتح:',
+'Code :':'الرمز:','Disponible uniquement sur le téléviseur.':'متاح على التلفاز فقط.','Fichier officiel indisponible':'الملف الرسمي غير متاح','horaires calculés':'مواقيت محسوبة',
+'✅ Fichier chargé le':'✅ حُمّل الملف في','Volume':'الصوت','Rabat':'الرباط','Salé':'سلا','Casablanca':'الدار البيضاء','Marrakech':'مراكش','Tanger':'طنجة','Fès':'فاس','Agadir':'أكادير',
+'Meknès':'مكناس','Tétouan':'تطوان','Oujda':'وجدة','Kénitra':'القنيطرة','Témara':'تمارة','Mohammédia':'المحمدية','Essaouira':'الصويرة','Ifrane':'إفران','Laâyoune':'العيون','Dakhla':'الداخلة','El Jadida':'الجديدة',
+'Maroc':'المغرب','jusqu\'à':'حتى','demain':'غدًا',
+"— villes, prières, adhan, sondes, Tuya… se règlent avec le clavier du téléphone.":"— المدن والصلوات والأذان والمجسات وTuya… تُضبط بلوحة مفاتيح الهاتف.",
+"Astuce : pour saisir les clés longues, utilisez l'appli":"نصيحة: لإدخال المفاتيح الطويلة استعمل تطبيق","sur votre téléphone (clavier + coller).":"على هاتفك (لوحة المفاتيح + اللصق).",
+"Sans sonde, l'appli affiche les données Internet. Une fois vos capteurs achetés (WiFi, ou Zigbee + passerelle Tuya), choisissez la source de chaque canal. « Démo » permet de voir l'affichage avec des valeurs simulées.":"بدون مجس، يعرض التطبيق بيانات الإنترنت. بعد شراء المجسات (WiFi، أو Zigbee مع بوابة Tuya)، اختر مصدر كل قناة. يتيح «تجريبي» رؤية العرض بقيم محاكاة.",
+"Tuya / Smart Life (cloud)":"Tuya / Smart Life (سحابة)","URL JSON (ESP32, autre)":"رابط JSON (ESP32 أو غيره)","Démo (valeurs simulées)":"تجريبي (قيم محاكاة)",
+"ID appareil Tuya":"معرّف جهاز Tuya","Entité température":"كيان الحرارة","Entité humidité":"كيان الرطوبة","Chemin temp. / hum.":"مسار الحرارة / الرطوبة",
+"1) Créez un compte développeur sur iot.tuya.com · 2) Cloud › Create Cloud Project (data center : Central Europe) · 3) Devices › Link App Account : scannez le QR code avec l'appli Smart Life · 4) Recopiez ici l'Access ID et l'Access Secret, et l'ID de chaque sonde.":"1) أنشئ حساب مطوّر على iot.tuya.com · 2) Cloud › Create Cloud Project (مركز البيانات: Central Europe) · 3) Devices › Link App Account: امسح رمز QR بتطبيق Smart Life · 4) انسخ هنا Access ID و Access Secret ومعرّف كل مجس.",
+"Europe centrale":"أوروبا الوسطى","Europe de l'Ouest":"أوروبا الغربية","Amérique Ouest":"غرب أمريكا","Amérique Est":"شرق أمريكا","Chine":"الصين","Inde":"الهند",
+"Priorité au fichier officiel publié sur GitHub (horaires lus sur le calendrier des Habous). S'il manque le jour ou la ville, l'appli calcule elle-même avec la convention des Habous.":"الأولوية للملف الرسمي المنشور على GitHub (مواقيت مقروءة من تقويم الأوقاف). إذا غاب اليوم أو المدينة، يحسبها التطبيق بنفسه وفق طريقة الأوقاف.",
+"L'adhan de la ville par défaut (":"أذان المدينة الافتراضية (",
+") se lance à l'heure, même si une autre application est ouverte. Rien ne sonne quand le téléviseur est en veille.":") ينطلق في وقته حتى لو كان تطبيق آخر مفتوحًا. لا يرن شيء عندما يكون التلفاز في وضع الاستعداد.",
+"Météo TV · données Open-Meteo.com (CC BY 4.0) · Retour = fermer":"Météo TV · بيانات Open-Meteo.com (CC BY 4.0) · رجوع = إغلاق",
+"★ = ville affichée au démarrage. Sur l'écran principal, les favoris sont en haut de la carte météo ; les touches CH+ / CH− passent aussi d'un favori à l'autre.":"★ = المدينة المعروضة عند التشغيل. في الشاشة الرئيسية تظهر المفضلة أعلى بطاقة الطقس، وتنتقل أزرار CH+ / CH− أيضًا بين المفضلة.",
+"Disponible avec l'application 1.5 : installez-la depuis Mises à jour ci-dessus.":"متاح مع التطبيق 1.5: ثبّته من قسم التحديثات أعلاه.","Le téléviseur n'est pas connecté au réseau local.":"التلفاز غير متصل بالشبكة المحلية.",
+"Aucune ville trouvée dans ce pays. Vérifiez l'orthographe ou le pays choisi.":"لم يُعثر على أي مدينة في هذا البلد. تحقق من الإملاء أو البلد المختار.","Historique effacé.":"تم مسح السجل.","Test en cours…":"جارٍ الاختبار…",
+"Version":"النسخة","Réglages":"الإعدادات","Mises à jour":"التحديثات","Nouvelle version":"نسخة جديدة","Alterner courbe / radar (30 s)":"تناوب المنحنى / الرادار (30 ث)"};
+const AR_EXACT={'Oui':'نعم','Non':'لا','Nom':'الاسم','Source':'المصدر','Aucune':'لا شيء','Rien':'لا شيء','URL':'الرابط','Data center':'مركز البيانات'};
+const AR_WORDS={Dimanche:'الأحد',Lundi:'الإثنين',Mardi:'الثلاثاء',Mercredi:'الأربعاء',Jeudi:'الخميس',Vendredi:'الجمعة',Samedi:'السبت',
+ janvier:'يناير','février':'فبراير',mars:'مارس',avril:'أبريل',mai:'ماي',juin:'يونيو',juillet:'يوليوز','août':'غشت',septembre:'شتنبر',octobre:'أكتوبر',novembre:'نونبر','décembre':'دجنبر'};
+const AR_RULES=[
+ [/\b(Dim|Lun|Mar|Mer|Jeu|Ven|Sam)\.(?= |$)/g,m=>({Dim:'الأحد',Lun:'الإثنين',Mar:'الثلاثاء',Mer:'الأربعاء',Jeu:'الخميس',Ven:'الجمعة',Sam:'السبت'})[m.slice(0,3)]],
+ [/il y a (\d+) min/g,'منذ $1 د'],[/il y a (\d+) h/g,'منذ $1 س'],[/Pluie probable dans (\d+) h/g,'مطر محتمل بعد $1 س'],[/Pluie probable (\d+) h/g,'مطر محتمل بعد $1 س'],
+ [/Radar · −(\d+) min/g,'الرادار · قبل $1 د'],[/Prévision \+(\d+) h/g,'توقع +$1 س'],[/Mis à jour à/g,'حُدّث على'],[/(\d+) min avant/g,'قبل $1 د'],
+ [/(\d+) min après l'adhan/g,'$1 د بعد الأذان'],[/(\d+) min après/g,'$1 د بعد'],[/dans (\d+) jours/g,'بعد $1 يومًا'],[/dans (\d+) h/g,'بعد $1 س'],[/±1 j\b/g,'±1 يوم'],
+ [/\((\d+) h (\d\d)\)/g,'($1 س $2 د)'],[/(\d+) favori\(s\)/g,'$1 مفضلة'],[/Pluie probable dans/g,'مطر محتمل بعد'],[/ \/ 3 h/g,' / 3 س'],
+ [/Météo TV ([\d.]+) est disponible/g,'Météo TV $1 متوفرة'],[/Application (.+?) · Affichage v(\d+)\. L'affichage se met à jour tout seul ; une nouvelle version de l'application demande une confirmation à l'écran\./g,'التطبيق $1 · العرض v$2. يتحدث العرض تلقائيًا، أما النسخة الجديدة من التطبيق فتتطلب تأكيدًا على الشاشة.'],[/⬆ Version (\S+) disponible — Réglages ⚙ › Mises à jour/g,'⬆ النسخة $1 متوفرة — الإعدادات ⚙ › التحديثات'],[/\bJ−(\d+)/g,'ي−$1']];
+const AR_POST=[[/(\d+) h\b/g,'$1 س'],[/(\d+) j\b/g,'$1 يوم'],[/(\d+) min\b/g,'$1 د'],[/\baffichage v(\d+)/gi,'العرض v$1'],[/\(navigateur\)/g,'(المتصفح)']];
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+let AR_RE=null;
+function arTr(t){if(!t||!/[A-Za-zÀ-ÿ]/.test(t))return t;const tt=t.trim();if(AR_EXACT[tt])return t.replace(tt,AR_EXACT[tt]);
+  if(!AR_RE){const keys=Object.keys(AR_PHRASES).concat(Object.keys(AR_WORDS)).sort((a,b)=>b.length-a.length);
+    AR_RE=new RegExp(keys.map(k=>(/^[A-Za-zÀ-ÿ]/.test(k)?'(?<![A-Za-zÀ-ÿ])':'')+escRe(k)+(/[A-Za-zÀ-ÿ]$/.test(k)?'(?![A-Za-zÀ-ÿ])':'')).join('|'),'g');}
+  let r=t;for(const[re,to]of AR_RULES)r=r.replace(re,to);
+  r=r.replace(AR_RE,m=>AR_PHRASES[m]!==undefined?AR_PHRASES[m]:AR_WORDS[m]);for(const[re,to]of AR_POST)r=r.replace(re,to);return r;}
+function arNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))return;const v=n.nodeValue,r=arTr(v);if(r!==v)n.nodeValue=r;}
+  else if(n.nodeType===1){if(n.nodeName==='SCRIPT'||n.nodeName==='STYLE')return;
+    ['placeholder','title'].forEach(a=>{const v=n.getAttribute&&n.getAttribute(a);if(v){const r=arTr(v);if(r!==v)n.setAttribute(a,r);}});
+    for(let c=n.firstChild;c;c=c.nextSibling)arNode(c);}}
+function startArabic(){document.documentElement.lang='ar';document.body.classList.add('ar');arNode(document.body);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')arNode(m.target);else m.addedNodes.forEach(arNode);}})
+    .observe(document.body,{childList:true,subtree:true,characterData:true});}
+
 /* ================= Démarrage ================= */
 function fit(){const de=document.documentElement,vw=(window.visualViewport&&visualViewport.width)||de.clientWidth||innerWidth,vh=(window.visualViewport&&visualViewport.height)||de.clientHeight||innerHeight;
   const s=Math.min(vw/1920,vh/1080);$('#stage').style.transform=`translate(${((vw-1920*s)/2).toFixed(1)}px,${((vh-1080*s)/2).toFixed(1)}px) scale(${s})`;unscroll();}
@@ -1163,6 +1268,7 @@ setInterval(()=>{if(cfg.shift)$('#shift').style.transform=`translate(${Math.roun
 setInterval(()=>{if(W){renderSun();}renderChannels();},60000);
 addEventListener('resize',fit);fit();[200,800,2000,5000].forEach(t=>setTimeout(fit,t));
 if(DREAM)document.body.classList.add('dream');
+if(cfg.lang==='ar')startArabic();
 const cached=Store.get('wx_'+locKey(cfg.loc));if(cached){W=cached.W;AQ=cached.AQ;MAR=cached.MAR;}renderAll();
 tick();setInterval(tick,1000);renderChannels();loadWeather();readSensors();startTimers();
 showVer();hAlternate();setInterval(adhanPoll,1500);setInterval(pushAdhan,30*6e4);setTimeout(pushAdhan,3000);setTimeout(()=>checkUpdate(false),15000);loadPrayFile();setInterval(loadPrayFile,6*36e5);setInterval(()=>{if(hView==='radar')drawMap('rcard',7);if($('#rfull').classList.contains('open'))drawMap('rfmap',rfZoom);},10*6e4);setInterval(()=>checkUpdate(false),6*36e5);

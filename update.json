@@ -2,8 +2,8 @@
   "versionCode": 7,
   "versionName": "1.6",
   "apk": "https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/MeteoTV.apk",
-  "webVersion": 12,
+  "webVersion": 13,
   "web": "https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/index.html",
   "minApp": 2,
-  "notes": "Télécommande et messages depuis le téléphone, conseil du jour, occasions islamiques"
+  "notes": "Arabe, ville sur le cadran des prières"
 }
