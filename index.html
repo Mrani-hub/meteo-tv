@@ -282,7 +282,7 @@ body.ar #chans .vals{text-align:left}body.ar #days .d .pp{text-align:left}body.a
 /* ================= Utilitaires ================= */
 const $=s=>document.querySelector(s);
 const DREAM=/dream=1/.test(location.search);
-const WEB_VERSION=14; /* version de l'affichage (mise à jour à chaud) */
+const WEB_VERSION=15; /* version de l'affichage (mise à jour à chaud) */
 const DEF_UPD='https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/update.json';
 const fmt1=v=>v==null||isNaN(v)?'--':(Math.round(v*10)/10).toFixed(1).replace('.',',');
 const fmt0=v=>v==null||isNaN(v)?'--':String(Math.round(v)).replace('-','−');
@@ -591,18 +591,24 @@ async function tuyaToken(){if(tuyaTok&&Date.now()<tuyaTok.exp)return tuyaTok.tok
   const r=await tuyaReq('/v1.0/token?grant_type=1',false);tuyaTok={tok:r.access_token,exp:Date.now()+((r.expire_time||7200)-120)*1000};return tuyaTok.tok;}
 const T_CODES=['va_temperature','temp_current','temp_indoor','temperature','temp_value','cur_temp'],H_CODES=['va_humidity','humidity_value','humidity_indoor','humidity','hum_value','cur_humidity'];
 async function tuyaScales(id){let sc=Store.get('tspec_'+id);if(sc)return sc;sc={};
-  try{const r=await tuyaReq(`/v1.0/iot-03/devices/${id}/specification`);(r.status||[]).forEach(s=>{try{const v=JSON.parse(s.values||'{}');if(v.scale!=null)sc[s.code]=v.scale;}catch(e){}});Store.set('tspec_'+id,sc);}catch(e){}
+  for(const u of[`/v1.0/iot-03/devices/${id}/specification`,`/v1.0/devices/${id}/specifications`]){
+    try{const r=await tuyaReq(u);(r.status||[]).forEach(s=>{try{const v=typeof s.values==='string'?JSON.parse(s.values||'{}'):(s.values||{});if(v.scale!=null)sc[s.code]=+v.scale;}catch(e){}});}catch(e){}
+    if(Object.keys(sc).length){Store.set('tspec_'+id,sc);break;}}
   return sc;}
+async function tuyaStatusAlt(id){/* repli : certains capteurs renvoient un statut vide sur iot-03 */
+  try{const r=await tuyaReq(`/v1.0/devices/${id}`);if(r&&r.status&&r.status.length)return r.status;}catch(e){}
+  try{const r=await tuyaReq(`/v2.0/cloud/thing/${id}/shadow/properties`);const p=(r&&r.properties)||[];if(p.length)return p.map(x=>({code:x.code,value:x.value}));}catch(e){}
+  return [];}
 async function readTuya(list){
   const ids=list.map(x=>x.ch.dev.trim()).join(',');
   const res=await tuyaReq(`/v1.0/iot-03/devices/status?device_ids=${ids}`);
   for(const x of list){const dv=(res||[]).find(d=>d.id===x.ch.dev.trim());
     if(!dv){chState[x.i]={err:'Appareil introuvable',ts:Date.now()};continue;}
-    const sc=await tuyaScales(dv.id),st={};(dv.status||[]).forEach(s=>st[s.code]=s.value);
+    const sc=await tuyaScales(dv.id),st={};let arr=dv.status||[];if(!arr.length)arr=await tuyaStatusAlt(dv.id);arr.forEach(s=>st[s.code]=s.value);
     const pick=(codes,isT)=>{for(const c of codes)if(st[c]!=null){let v=+st[c];if(sc[c]!=null)v=v/Math.pow(10,sc[c]);else if(isT?Math.abs(v)>70:v>100)v=v/10;return v;}return null;};
     const t=pick(T_CODES,true),h=pick(H_CODES,false);let bat=st.battery_percentage??st.va_battery??st.battery_value??null;
     if(bat==null&&st.battery_state)bat={low:'faible',middle:'moyenne',high:'pleine'}[st.battery_state]||st.battery_state;
-    if(t==null&&h==null){chState[x.i]={err:'Codes inconnus : '+Object.keys(st).join(', ').slice(0,60),ts:Date.now()};continue;}
+    if(t==null&&h==null){chState[x.i]={err:Object.keys(st).length?'Codes inconnus : '+Object.keys(st).join(', ').slice(0,60):'Aucune donnée Tuya (sonde en veille ?)',ts:Date.now()};continue;}
     chState[x.i]={t,h,bat,ts:Date.now()};pushHist(x.i,t,h);}
 }
 /* --- Home Assistant / URL JSON / Démo --- */
