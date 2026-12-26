@@ -282,7 +282,7 @@ body.ar #chans .vals{text-align:left}body.ar #days .d .pp{text-align:left}body.a
 /* ================= Utilitaires ================= */
 const $=s=>document.querySelector(s);
 const DREAM=/dream=1/.test(location.search);
-const WEB_VERSION=13; /* version de l'affichage (mise à jour à chaud) */
+const WEB_VERSION=14; /* version de l'affichage (mise à jour à chaud) */
 const DEF_UPD='https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/update.json';
 const fmt1=v=>v==null||isNaN(v)?'--':(Math.round(v*10)/10).toFixed(1).replace('.',',');
 const fmt0=v=>v==null||isNaN(v)?'--':String(Math.round(v)).replace('-','−');
@@ -578,7 +578,7 @@ const TUYA_HOSTS={eu:'https://openapi.tuyaeu.com','eu-w':'https://openapi-weaz.t
 const EMPTY_SHA='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 let tuyaTok=null;
 async function tuyaReq(path,withTok=true,retry=true){
-  const{id,secret,region}=cfg.tuya;if(!id||!secret)throw new Error('Identifiants Tuya manquants');
+  const id=(cfg.tuya.id||'').trim(),secret=(cfg.tuya.secret||'').trim(),region=cfg.tuya.region;if(!id||!secret)throw new Error('Identifiants Tuya manquants');
   const tok=withTok?await tuyaToken():'';const t=String(Date.now());
   const sts=['GET',EMPTY_SHA,'',path].join('\n');
   const sign=hex(hmac256(utf8(secret),utf8(id+tok+t+sts))).toUpperCase();
@@ -595,7 +595,7 @@ async function tuyaScales(id){let sc=Store.get('tspec_'+id);if(sc)return sc;sc={
   return sc;}
 async function readTuya(list){
   const ids=list.map(x=>x.ch.dev.trim()).join(',');
-  const res=await tuyaReq(`/v1.0/iot-03/devices/status?device_ids=${encodeURIComponent(ids)}`);
+  const res=await tuyaReq(`/v1.0/iot-03/devices/status?device_ids=${ids}`);
   for(const x of list){const dv=(res||[]).find(d=>d.id===x.ch.dev.trim());
     if(!dv){chState[x.i]={err:'Appareil introuvable',ts:Date.now()};continue;}
     const sc=await tuyaScales(dv.id),st={};(dv.status||[]).forEach(s=>st[s.code]=s.value);
