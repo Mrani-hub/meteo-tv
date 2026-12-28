@@ -1,9 +1,9 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7",
+  "versionCode": 9,
+  "versionName": "1.8",
   "apk": "https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/MeteoTV.apk",
   "webVersion": 15,
   "web": "https://raw.githubusercontent.com/Mrani-hub/meteo-tv/main/index.html",
   "minApp": 2,
-  "notes": "Correction lecture des sondes Tuya"
+  "notes": "Compatibilité anciennes tablettes Android 7 (certificats)"
 }
